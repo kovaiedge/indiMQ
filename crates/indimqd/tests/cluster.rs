@@ -9,8 +9,21 @@ use indimq::{Broker, BrokerHandle, ClusterConfig, Config, Running};
 use indimq_codec::{Properties, QoS};
 use tokio::time::sleep;
 
+/// A free port for a cluster link. A port taken from an ephemeral bind is
+/// released before the node binds it, and meanwhile another test's `:0`
+/// listener or outgoing connection could be given it. Ports below the
+/// ephemeral range (Linux: 32768 and up) are never handed out that way.
 fn free_port() -> SocketAddr {
-    std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap()
+    use std::sync::atomic::{AtomicU16, Ordering};
+    static NEXT: AtomicU16 = AtomicU16::new(0);
+    let base = 20_000 + (std::process::id() % 10_000) as u16;
+    loop {
+        let port = base + NEXT.fetch_add(1, Ordering::Relaxed);
+        assert!(port < 32_768, "no free cluster port below the ephemeral range");
+        if let Ok(l) = std::net::TcpListener::bind(("127.0.0.1", port)) {
+            return l.local_addr().unwrap();
+        }
+    }
 }
 
 async fn node(name: &str, link: SocketAddr, peers: &[SocketAddr], secret: &str) -> (Running, String) {

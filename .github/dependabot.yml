@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups:
+      # sha2, hmac and pbkdf2 share the digest crate and only build when
+      # bumped together.
+      rustcrypto:
+        patterns: [sha2, hmac, pbkdf2, digest]
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
@@ -12,6 +16,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # The MSRV job pins the toolchain to rust-version in Cargo.toml.
+      - dependency-name: dtolnay/rust-toolchain
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
