@@ -1,0 +1,21 @@
+# Default configuration of the IndiMQ container image.
+# DEVELOPMENT DEFAULT: anonymous clients allowed. For production mount your
+# own file:  -v ./indimq.toml:/etc/indimq/indimq.toml:ro
+[broker]
+log = "info"
+allow_anonymous = true
+
+[[listeners]]
+name = "mqtt"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[[listeners]]
+name = "ws"
+type = "ws"
+bind = "0.0.0.0:8083"
+path = "/mqtt"
+
+# Mount a volume at /var/lib/indimq to keep this across container restarts.
+[persistence]
+path = "/var/lib/indimq/indimq.redb"

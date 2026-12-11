@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    if ! getent group indimq >/dev/null; then addgroup --system indimq >/dev/null; fi
+    if ! getent passwd indimq >/dev/null; then
+        adduser --system --ingroup indimq --home /var/lib/indimq --no-create-home \
+            --shell /usr/sbin/nologin --gecos "IndiMQ broker" indimq >/dev/null
+    fi
+    install -d -o indimq -g indimq -m 0750 /var/lib/indimq /var/log/indimq
+    chown root:indimq /etc/indimq /etc/indimq/indimq.toml
+    chmod 0750 /etc/indimq; chmod 0640 /etc/indimq/indimq.toml
+fi
+#DEBHELPER#

@@ -1,0 +1,6 @@
+[[listeners]]
+name = "bench"
+type = "tcp"
+bind = "127.0.0.1:18830"
+[persistence]
+path = "/tmp/indimq-bench/indimq.redb"

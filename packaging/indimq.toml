@@ -1,0 +1,29 @@
+# IndiMQ configuration installed by the package.
+# Every setting: /usr/share/doc/indimq/configuration.md (example: indimq.example.toml)
+# Reload ACLs: systemctl reload indimq    Validate: indimqd -c /etc/indimq/indimq.toml --check
+
+[broker]
+log = "info"
+allow_anonymous = true     # local-only listener below; turn off before listening publicly
+
+# Secure default: local clients only. Add listeners (tls, ws, wss) as needed.
+[[listeners]]
+name = "local"
+type = "tcp"
+bind = "127.0.0.1:1883"
+
+# Retained messages and persistent sessions survive restarts.
+[persistence]
+path = "/var/lib/indimq/indimq.redb"
+
+# [[listeners]]
+# name = "plant-tls"
+# type = "tls"
+# bind = "0.0.0.0:8883"
+# cert = "/etc/indimq/tls/server.pem"
+# key = "/etc/indimq/tls/server.key"
+
+# [auth]
+# acl_default = "deny"
+# acl_file = "/var/lib/indimq/acl.toml"
+# persist = true
