@@ -1,0 +1,258 @@
+# Release on tag push (v1.2.3): binaries, .deb/.rpm, signed APT/YUM repos on
+# GitHub Pages, multi-arch image on GHCR + Docker Hub, SBOM and signatures.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)release, e.g. v0.3.0"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+  IMAGE_GHCR: ghcr.io/${{ github.repository_owner }}/indimq
+  IMAGE_HUB: docker.io/${{ vars.DOCKERHUB_NAMESPACE || github.repository_owner }}/indimq
+
+jobs:
+  verify:
+    name: Verify tag matches Cargo version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - id: v
+        run: |
+          crate=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          tag="${TAG#v}"; tag="${tag%%-*}"   # v0.3.0-rc.1 releases 0.3.0 as a pre-release
+          if [ "$crate" != "$tag" ]; then echo "::error::tag $tag != Cargo.toml $crate"; exit 1; fi
+          echo "version=$crate" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, glibc: ".2.31", pkg: true }
+          - { target: aarch64-unknown-linux-gnu, glibc: ".2.31", pkg: true }
+          - { target: x86_64-unknown-linux-musl, glibc: "", pkg: false }
+          - { target: aarch64-unknown-linux-musl, glibc: "", pkg: false }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild,cargo-deb,cargo-generate-rpm
+      - run: pip install ziglang
+      - run: cargo zigbuild --release --locked -p indimqd -p indimq-cli --target ${{ matrix.target }}${{ matrix.glibc }}
+      - name: Tarball
+        run: |
+          name="indimq-${TAG}-${{ matrix.target }}"
+          mkdir -p "dist/$name"
+          cp target/${{ matrix.target }}/release/indimqd target/${{ matrix.target }}/release/indimq indimq.example.toml README.md LICENSE-MIT LICENSE-APACHE NOTICE "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          rm -rf "dist/$name"
+      - name: .deb and .rpm
+        if: matrix.pkg
+        run: |
+          cargo deb -p indimqd --no-build --target ${{ matrix.target }} --output dist/
+          cargo generate-rpm -p crates/indimqd --target ${{ matrix.target }} --output dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: dist/*
+
+  github-release:
+    name: GitHub Release (checksums, SBOM, signatures)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write      # keyless cosign
+      attestations: write  # build provenance
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-cyclonedx,cargo-about
+      - name: SBOM + third-party licenses
+        run: |
+          cargo cyclonedx --format json --spec-version 1.5 -p indimqd
+          cp crates/indimqd/indimqd.cdx.json dist/indimq-${TAG}.sbom.cdx.json
+          cargo about generate -o dist/THIRD-PARTY-LICENSES.html packaging/about.hbs
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign checksums (keyless)
+        run: cosign sign-blob --yes --bundle dist/SHA256SUMS.cosign.bundle dist/SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*.tar.gz, dist/*.deb, dist/*.rpm"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          generate_release_notes: true
+          prerelease: ${{ contains(env.TAG, '-') }}
+          files: dist/*
+
+  packages-repo:
+    name: Publish APT + YUM repos (GitHub Pages)
+    needs: build
+    if: ${{ !contains(inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pkg-repo
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*-gnu
+          merge-multiple: true
+          path: dist
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y reprepro createrepo-c rpm gnupg
+      - name: Import signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.PKG_GPG_PRIVATE_KEY }}
+        run: |
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg --list-secret-keys --keyid-format long
+      - name: Fetch existing repo (gh-pages)
+        run: |
+          git fetch origin gh-pages --depth=1 || true
+          if git rev-parse -q --verify origin/gh-pages >/dev/null; then
+            git worktree add site origin/gh-pages
+          else
+            mkdir site
+          fi
+      - name: Website and dashboard demo
+        run: |
+          cp website/index.html site/index.html
+          cp website/configuration.html site/configuration.html
+          cp -r website/config site/config
+          mkdir -p site/api && cp website/api/index.html crates/indimq-dashboard/src/openapi.json site/api/
+          gunzip -c crates/indimq-dashboard/assets/swagger-ui/swagger-ui-bundle.js.gz > site/api/swagger-ui-bundle.js
+          gunzip -c crates/indimq-dashboard/assets/swagger-ui/swagger-ui.css.gz > site/api/swagger-ui.css
+          { printf "window.INDIMQ_OPENAPI = "; cat crates/indimq-dashboard/src/openapi.json; } > site/api/openapi.js
+          mkdir -p site/schemas && cp schemas/indimq.schema.json site/schemas/
+          mkdir -p site/demo
+          sed 's/const DEMO_FORCE = false;/const DEMO_FORCE = true;/' crates/indimq-dashboard/src/ui.html > site/demo/index.html
+      - name: Build signed repos
+        env:
+          GPG_KEY_ID: ${{ vars.PKG_GPG_KEY_ID }}
+          GPG_PASSPHRASE: ${{ secrets.PKG_GPG_PASSPHRASE }}
+        run: |
+          packaging/repo/build-apt-repo.sh site/apt dist/*.deb
+          packaging/repo/build-rpm-repo.sh site/rpm dist/*.rpm
+      - name: Push gh-pages
+        run: |
+          cd site
+          git init -q 2>/dev/null || true
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch .nojekyll
+          git add -A
+          git commit -qm "packages: ${TAG}" || exit 0
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:gh-pages
+
+  docker:
+    name: Container image (GHCR + Docker Hub)
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v3
+        if: ${{ vars.DOCKERHUB_NAMESPACE != '' }}
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ${{ env.IMAGE_GHCR }}
+            name=${{ env.IMAGE_HUB }},enable=${{ vars.DOCKERHUB_NAMESPACE != '' }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
+            type=semver,pattern={{major}},value=${{ env.TAG }},enable=${{ !startsWith(env.TAG, 'v0.') }}
+            type=raw,value=latest,enable=${{ !contains(env.TAG, '-') }}
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: VERSION=${{ needs.verify.outputs.version }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign image (keyless, by digest)
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          for t in $TAGS; do cosign sign --yes "${t%%:*}@${DIGEST}"; done
+
+  crates-io:
+    name: Publish crates (optional)
+    needs: github-release
+    if: ${{ vars.PUBLISH_CRATES == 'true' && !contains(inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+      # Dependency order; cargo waits for each to be indexed before the next.
+      - run: |
+          for c in indimq-codec indimq-client indimq-cli indimq indimq-auth indimq-http indimq-connectors indimq-sparkplug indimq-rules indimq-config indimq-dashboard indimq-mcp indimq-mqttsn indimqd; do
+            cargo publish -p "$c" --locked
+          done
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

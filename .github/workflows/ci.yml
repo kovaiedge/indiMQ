@@ -1,0 +1,252 @@
+# Continuous integration: code quality, tests, security, packages, image.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: Clippy (deny warnings)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    name: Test (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+        timeout-minutes: 30
+
+  features:
+    name: Feature combinations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+      - name: Codec builds without std (embedded targets)
+        run: cargo build -p indimq-codec --no-default-features --target thumbv7em-none-eabihf
+      - name: Broker without TLS / WebSocket
+        run: cargo build -p indimq --no-default-features --locked
+      - name: Broker with TLS only
+        run: cargo build -p indimq --no-default-features --features tls --locked
+      - name: Broker with persistence only
+        run: cargo build -p indimq --no-default-features --features persist --locked
+      - name: Broker with QUIC
+        run: cargo build -p indimq --features quic --locked
+      - name: Daemon without optional features
+        run: cargo clippy -p indimqd --no-default-features --locked -- -D warnings
+      - name: Daemon, each feature on its own
+        run: |
+          for f in tls ws persist quic api dashboard rules sparkplug mcp mqttsn; do
+            echo "::group::$f"
+            cargo clippy -p indimqd --no-default-features --features "$f" --locked -- -D warnings
+            echo "::endgroup::"
+          done
+      - name: Daemon, gateway set (tls, persist, api)
+        run: cargo clippy -p indimqd --no-default-features --features tls,persist,api --locked -- -D warnings
+      - name: Library crates without default features
+        run: |
+          for c in indimq-config indimq-rules indimq-mcp indimq-dashboard; do
+            cargo clippy -p "$c" --no-default-features --locked -- -D warnings
+          done
+      - name: Client without TLS
+        run: cargo build -p indimq-client --no-default-features --locked
+      - name: Client with every feature
+        run: cargo build -p indimq-client --all-features --all-targets --locked
+
+  msrv:
+    name: MSRV (1.88)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.88
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace --locked
+
+  docs:
+    name: Rustdoc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  config-reference:
+    name: Config schema, reference and OpenAPI are current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run -q -p indimqd --locked -- --print-schema > schemas/indimq.schema.json
+      - run: cargo run -q -p indimqd --locked -- --print-schema settings > schemas/indimq-settings.schema.json
+      - run: git diff --exit-code schemas/
+      - run: python3 website/gen-config.py --check
+      - run: python3 website/build-site.py --check
+      - run: python3 scripts/gen-openapi.py --check
+      - run: pip install jsonschema
+      - name: Example configs validate against the schema
+        run: python3 website/gen-config.py --validate indimq.example.toml packaging/indimq.toml examples/[0-9]*/*.toml
+
+  deny:
+    name: Licenses, advisories, bans, sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories bans licenses sources
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    env:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo llvm-cov --workspace --locked --lcov --output-path lcov.info
+      - uses: codecov/codecov-action@v5
+        if: ${{ env.CODECOV_TOKEN != '' }}
+        with:
+          files: lcov.info
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+  package:
+    name: Packages (${{ matrix.target }})
+    needs: [clippy, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild,cargo-deb,cargo-generate-rpm
+      - run: pip install ziglang
+      - name: Build (glibc 2.31 baseline = Debian 11 / Ubuntu 20.04 / RHEL 9)
+        run: cargo zigbuild --release --locked -p indimqd -p indimq-cli --target ${{ matrix.target }}.2.31
+      - name: .deb
+        run: cargo deb -p indimqd --no-build --target ${{ matrix.target }} --output target/pkg/
+      - name: .rpm
+        run: cargo generate-rpm -p crates/indimqd --target ${{ matrix.target }} --output target/pkg/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.target }}
+          path: target/pkg/*
+          if-no-files-found: error
+
+  install-test:
+    name: Install test (${{ matrix.image }})
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:12
+            install: apt-get update && apt-get install -y ./pkg/*amd64.deb
+          - image: ubuntu:24.04
+            install: apt-get update && apt-get install -y ./pkg/*amd64.deb
+          - image: rockylinux:9
+            install: dnf install -y ./pkg/*x86_64.rpm
+          - image: fedora:latest
+            install: dnf install -y ./pkg/*x86_64.rpm
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-x86_64-unknown-linux-gnu
+          path: pkg
+      - name: Install and smoke-test in ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD/pkg:/pkg" ${{ matrix.image }} sh -euxc '
+            ${{ matrix.install }}
+            indimqd --version
+            indimq --version
+            indimqd -c /etc/indimq/indimq.toml --check
+            id indimq
+            test -f /usr/lib/systemd/system/indimq.service || test -f /lib/systemd/system/indimq.service
+          '
+
+  docker:
+    name: Docker image (multi-arch build)
+    needs: [clippy, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          load: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke-test the amd64 image
+        run: |
+          docker buildx build --platform linux/amd64 --load -t indimq:ci --cache-from type=gha .
+          docker run -d --name b -p 1883:1883 indimq:ci
+          sleep 2
+          docker logs b
+          docker run --rm --network container:b indimq:ci --version
+          docker run --rm --network container:b --entrypoint /usr/bin/indimq indimq:ci pub -t ci/smoke -m ok -q 1
+          docker rm -f b
