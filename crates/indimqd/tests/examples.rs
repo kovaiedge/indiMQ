@@ -11,11 +11,12 @@ fn certs(dir: &Path) {
     ca_p.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     ca_p.distinguished_name.push(DnType::CommonName, "examples CA");
     let ca = ca_p.self_signed(&ca_key).unwrap();
+    let issuer = rcgen::Issuer::from_params(&ca_p, &ca_key);
     let names = vec!["localhost".into(), "indimq-cluster".into(), "127.0.0.1".into()];
     let sk = KeyPair::generate().unwrap();
-    let srv = CertificateParams::new(names).unwrap().signed_by(&sk, &ca, &ca_key).unwrap();
+    let srv = CertificateParams::new(names).unwrap().signed_by(&sk, &issuer).unwrap();
     let ck = KeyPair::generate().unwrap();
-    let cli = CertificateParams::new(vec!["device-001".into()]).unwrap().signed_by(&ck, &ca, &ca_key).unwrap();
+    let cli = CertificateParams::new(vec!["device-001".into()]).unwrap().signed_by(&ck, &issuer).unwrap();
     for (n, v) in
         [("ca.pem", ca.pem()), ("server.pem", srv.pem()), ("server.key", sk.serialize_pem()), ("client.pem", cli.pem()), ("client.key", ck.serialize_pem())]
     {

@@ -32,12 +32,13 @@ fn pki(tag: &str) -> PathBuf {
     ca_p.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     ca_p.distinguished_name.push(DnType::CommonName, "IndiMQ https test CA");
     let ca = ca_p.self_signed(&ca_key).unwrap();
+    let issuer = rcgen::Issuer::from_params(&ca_p, &ca_key);
     let srv_key = KeyPair::generate().unwrap();
-    let srv = CertificateParams::new(vec!["localhost".into(), "127.0.0.1".into()]).unwrap().signed_by(&srv_key, &ca, &ca_key).unwrap();
+    let srv = CertificateParams::new(vec!["localhost".into(), "127.0.0.1".into()]).unwrap().signed_by(&srv_key, &issuer).unwrap();
     let cli_key = KeyPair::generate().unwrap();
     let mut cli_p = CertificateParams::new(vec![]).unwrap();
     cli_p.distinguished_name.push(DnType::CommonName, "agent");
-    let cli = cli_p.signed_by(&cli_key, &ca, &ca_key).unwrap();
+    let cli = cli_p.signed_by(&cli_key, &issuer).unwrap();
     for (n, v) in [
         ("ca.pem", ca.pem()),
         ("server.pem", srv.pem()),
