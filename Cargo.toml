@@ -1,0 +1,52 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "examples/rust"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kovaiedge/IndiMQ"
+homepage = "https://kovaiedge.github.io/IndiMQ"
+authors = ["The IndiMQ Authors"]
+rust-version = "1.88"
+keywords = ["mqtt", "broker", "iot", "sparkplug", "mqtt5"]
+categories = ["network-programming", "embedded"]
+
+[workspace.dependencies]
+schemars = { version = "1.2", features = ["preserve_order"] }
+bytes = { version = "1", default-features = false }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "sync", "time", "macros", "signal", "fs"] }
+parking_lot = "0.12"
+dashmap = "6"
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+indimq-codec = { path = "crates/indimq-codec", version = "0.1.0" }
+indimq = { path = "crates/indimq", version = "0.1.0", default-features = false }
+indimq-auth = { path = "crates/indimq-auth", version = "0.1.0" }
+indimq-rules = { path = "crates/indimq-rules", version = "0.1.0", default-features = false }
+indimq-connectors = { path = "crates/indimq-connectors", version = "0.1.0" }
+indimq-sparkplug = { path = "crates/indimq-sparkplug", version = "0.1.0" }
+indimq-mcp = { path = "crates/indimq-mcp", version = "0.1.0", default-features = false }
+indimq-mqttsn = { path = "crates/indimq-mqttsn", version = "0.1.0" }
+indimq-http = { path = "crates/indimq-http", version = "0.1.0" }
+indimq-config = { path = "crates/indimq-config", version = "0.1.0" }
+indimq-dashboard = { path = "crates/indimq-dashboard", version = "0.1.0", default-features = false }
+indimq-client = { path = "crates/indimq-client", version = "0.1.0" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.bench]
+inherits = "release"
+strip = false
+
+# Smallest binaries: `cargo build --profile min-size`.
+[profile.min-size]
+inherits = "release"
+opt-level = "z"

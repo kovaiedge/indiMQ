@@ -1,0 +1,5 @@
+# Editor support (Taplo / Even Better TOML): completion and checks for IndiMQ configs.
+[[rule]]
+include = ["indimq.example.toml", "examples/[0-9]*/*.toml", "packaging/indimq.toml"]
+[rule.schema]
+path = "./schemas/indimq.schema.json"
