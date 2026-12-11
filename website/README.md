@@ -25,10 +25,14 @@ back to the site root (`../` for pages in `api/`).
 
 ## Pages
 
-`index.html` is the home page. The
-release workflow publishes it to the root of the `gh-pages` branch (next to
-the APT and RPM repositories) and adds `demo/index.html`, the dashboard UI
-in demo mode, from `crates/indimq-dashboard/src/ui.html`.
+`index.html` is the home page. `website/assemble.sh` copies the site to the
+root of the `gh-pages` branch, next to the APT and RPM repositories, and adds
+`demo/index.html`, the dashboard UI in demo mode, from
+`crates/indimq-dashboard/src/ui.html`. The Pages workflow (`pages.yml`) runs it
+on every push to the default branch that touches the site, and the release
+workflow runs it again with each release. In the repository's Settings >
+Pages, the source must be "Deploy from a branch", branch `gh-pages`, folder
+`/ (root)`.
 
 `configuration.html` and `config/` are the configuration reference. Do not
 edit them: they are generated, with `docs/configuration.md`, from the JSON Schema that indimqd

@@ -1,0 +1,57 @@
+# Publish the project site (website/, the configuration and API references and
+# the dashboard demo) to the gh-pages branch whenever it changes on the default
+# branch. The APT and YUM repositories that release.yml keeps on gh-pages are
+# left as they are. Settings > Pages must serve the gh-pages branch, folder /.
+name: Pages
+
+on:
+  push:
+    branches: [main, feat/initial-import]
+    paths:
+      - "website/**"
+      - "crates/indimq-dashboard/src/ui.html"
+      - "crates/indimq-dashboard/src/openapi.json"
+      - "crates/indimq-dashboard/assets/swagger-ui/**"
+      - "schemas/indimq.schema.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Publish site to gh-pages
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Same group as the package-repository job in release.yml, so the two never
+    # push gh-pages at the same time.
+    concurrency:
+      group: pkg-repo
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the generated pages are current
+        run: |
+          python3 website/gen-config.py --check
+          python3 website/build-site.py --check
+      - name: Fetch gh-pages
+        run: |
+          git fetch origin gh-pages --depth=1 || true
+          if git rev-parse -q --verify origin/gh-pages >/dev/null; then
+            git worktree add site origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages site
+          fi
+      - name: Assemble site
+        run: website/assemble.sh site
+      - name: Push gh-pages
+        run: |
+          cd site
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "site: ${GITHUB_SHA::7}" || { echo "Site unchanged"; exit 0; }
+          git push -q origin HEAD:gh-pages
