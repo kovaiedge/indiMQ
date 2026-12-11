@@ -9,7 +9,9 @@ ARG RUST_VERSION=1.88
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-bookworm AS build
 ARG TARGETARCH
 WORKDIR /src
-RUN pip3 install --break-system-packages --no-cache-dir ziglang==0.13.0 \
+# The rust image has python3 but not pip.
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip && rm -rf /var/lib/apt/lists/* \
+ && pip3 install --break-system-packages --no-cache-dir ziglang==0.13.0 \
  && cargo install --locked cargo-zigbuild@0.19.8
 RUN case "$TARGETARCH" in \
       amd64) echo x86_64-unknown-linux-gnu  > /target ;; \
