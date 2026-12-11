@@ -1,0 +1,38 @@
+[package]
+name = "indimq-cli"
+description = "Command-line MQTT client: publish, subscribe and request/response (like mosquitto_pub and mosquitto_sub)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+keywords = ["mqtt", "cli", "mosquitto", "iot", "mqtt5"]
+categories = ["command-line-utilities", "network-programming"]
+readme = "README.md"
+
+[[bin]]
+name = "indimq"
+path = "src/main.rs"
+
+[features]
+default = ["ws", "quic"]
+# ws:// and wss:// URLs.
+ws = ["indimq-client/ws"]
+# quic:// URLs.
+quic = ["indimq-client/quic"]
+# Post-quantum TLS key exchange (--key-exchange hybrid|pq-only); needs a C compiler.
+pq = ["indimq-client/pq"]
+
+[dependencies]
+indimq-client = { workspace = true, features = ["tls"] }
+tokio = { workspace = true, features = ["io-std"] }
+clap = { version = "4.5", features = ["derive", "wrap_help", "env"] }
+serde_json = { workspace = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "std"] }
+
+[dev-dependencies]
+indimq = { workspace = true }
+tokio = { workspace = true, features = ["process", "io-std"] }
