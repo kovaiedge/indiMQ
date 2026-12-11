@@ -586,7 +586,7 @@ async fn sampler(weak: std::sync::Weak<Inner>) {
 
 fn random_token() -> String {
     let mut b = [0u8; 32];
-    getrandom::getrandom(&mut b).expect("OS random source");
+    getrandom::fill(&mut b).expect("OS random source");
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 

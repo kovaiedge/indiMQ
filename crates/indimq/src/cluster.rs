@@ -467,7 +467,7 @@ async fn accept_link(c: Arc<Cluster>, shared: Weak<Shared>, sock: TcpStream) -> 
 
 async fn serve_inbound<S: LinkIo>(c: Arc<Cluster>, shared: Weak<Shared>, mut s: S) -> io::Result<()> {
     let mut nonce = [0u8; 32];
-    getrandom::getrandom(&mut nonce).map_err(|e| io::Error::other(e.to_string()))?;
+    getrandom::fill(&mut nonce).map_err(|e| io::Error::other(e.to_string()))?;
     send(
         &mut s,
         &simple(frame::NONCE, |o| {

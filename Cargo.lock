@@ -646,7 +646,7 @@ dependencies = [
  "bytes",
  "dashmap",
  "futures-util",
- "getrandom 0.2.17",
+ "getrandom 0.4.4",
  "indimq-codec",
  "parking_lot",
  "quinn",
@@ -665,7 +665,7 @@ name = "indimq-auth"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
- "getrandom 0.2.17",
+ "getrandom 0.4.4",
  "hex",
  "hmac",
  "indimq",
@@ -755,7 +755,7 @@ name = "indimq-dashboard"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
- "getrandom 0.2.17",
+ "getrandom 0.4.4",
  "indimq",
  "indimq-auth",
  "indimq-config",

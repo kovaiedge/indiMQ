@@ -26,4 +26,4 @@ tokio = { workspace = true }
 hmac = "0.13"
 pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
 base64 = "0.22"
-getrandom = "0.2"
+getrandom = "0.4"
