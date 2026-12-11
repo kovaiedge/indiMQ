@@ -9,7 +9,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/kovaiedge/IndiMQ"
 homepage = "https://kovaiedge.github.io/IndiMQ"
 authors = ["The IndiMQ Authors"]
-rust-version = "1.88"
+rust-version = "1.90"
 keywords = ["mqtt", "broker", "iot", "sparkplug", "mqtt5"]
 categories = ["network-programming", "embedded"]
 

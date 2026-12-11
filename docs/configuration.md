@@ -342,7 +342,7 @@ Keep retained messages, persistent sessions and delayed messages on disk.
 | `path` **required** | string | – | Database file (redb), created with its directory if missing. Its directory also holds `runtime.json` and `metrics.redb` by default. |
 | `flush_interval_ms` | integer | `20` | Group commit: a change is written at most this many milliseconds after it was made. |
 | `max_batch` | integer | `4096` | Commit early once this many changes are pending. |
-| `fsync` | boolean | `true` | fsync every commit. Off is faster; data then survives a process crash but not a power loss. |
+| `fsync` | boolean | `true` | fsync every commit. Off is faster; commits are then made durable at least once a second, so a crash can lose up to a second of changes. |
 
 <a id="s-protection"></a>
 

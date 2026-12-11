@@ -14,7 +14,7 @@
 
 use std::{collections::VecDeque, path::Path};
 
-use redb::{Database, TableDefinition};
+use redb::{Database, DatabaseError, ReadableDatabase, ReadableTable, TableDefinition};
 use serde_json::{json, Value};
 use tracing::warn;
 
@@ -163,7 +163,7 @@ impl History {
             if let Some(dir) = p.parent() {
                 let _ = std::fs::create_dir_all(dir);
             }
-            match Database::create(p) {
+            match create(p) {
                 Ok(db) => {
                     h.load(&db);
                     h.db = Some(db);
@@ -180,11 +180,10 @@ impl History {
         for (i, def) in TABLES.iter().enumerate() {
             let Ok(t) = tx.open_table(*def) else { continue };
             let from = cutoff.saturating_sub(self.tiers[i].keep);
-            if let Ok(it) = t.range(from..) {
-                for (_, v) in it.flatten() {
-                    if let Some(p) = Point::decode(v.value()) {
-                        self.tiers[i].points.push_back(p);
-                    }
+            let Ok(it) = t.range(from..) else { continue };
+            for (_, v) in it.flatten() {
+                if let Some(p) = Point::decode(v.value()) {
+                    self.tiers[i].points.push_back(p);
                 }
             }
         }
@@ -272,16 +271,43 @@ impl History {
     }
 }
 
+impl Drop for History {
+    /// Makes the last non-durable samples durable.
+    fn drop(&mut self) {
+        if let Some(tx) = self.db.as_ref().and_then(|db| db.begin_write().ok()) {
+            let _ = tx.commit();
+        }
+    }
+}
+
 fn write(db: &Database, pts: &[(usize, Point)]) -> Result<(), Box<redb::Error>> {
     let mut tx = db.begin_write().map_err(boxed)?;
-    // A crash loses at most the last few samples; no fsync per sample.
-    tx.set_durability(redb::Durability::Eventual);
+    // No fsync per sample: raw samples stay in memory until a minute rolls
+    // up, so a crash loses at most the last minute of raw samples.
+    if pts.len() < 2 {
+        tx.set_durability(redb::Durability::None).map_err(boxed)?;
+    }
     for (i, p) in pts {
         let mut t = tx.open_table(TABLES[*i]).map_err(boxed)?;
         t.insert(p.t, &p.encode()[..]).map_err(boxed)?;
     }
     tx.commit().map_err(boxed)?;
     Ok(())
+}
+
+/// Opens or creates the history file. A file from redb 2 (before v0.1.0)
+/// can't be read any more: it is moved aside to `<name>.v2.bak`.
+fn create(p: &Path) -> Result<Database, DatabaseError> {
+    match Database::create(p) {
+        Err(DatabaseError::UpgradeRequired(_)) => {
+            let mut bak = p.as_os_str().to_owned();
+            bak.push(".v2.bak");
+            warn!(path = %p.display(), "metrics history: old file format, moved aside to .v2.bak");
+            std::fs::rename(p, &bak).map_err(|x| DatabaseError::Storage(x.into()))?;
+            Database::create(p)
+        }
+        r => r,
+    }
 }
 
 fn boxed(e: impl Into<redb::Error>) -> Box<redb::Error> {
