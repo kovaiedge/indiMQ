@@ -154,17 +154,7 @@ jobs:
             mkdir site
           fi
       - name: Website and dashboard demo
-        run: |
-          cp website/index.html site/index.html
-          cp website/configuration.html site/configuration.html
-          cp -r website/config site/config
-          mkdir -p site/api && cp website/api/index.html crates/indimq-dashboard/src/openapi.json site/api/
-          gunzip -c crates/indimq-dashboard/assets/swagger-ui/swagger-ui-bundle.js.gz > site/api/swagger-ui-bundle.js
-          gunzip -c crates/indimq-dashboard/assets/swagger-ui/swagger-ui.css.gz > site/api/swagger-ui.css
-          { printf "window.INDIMQ_OPENAPI = "; cat crates/indimq-dashboard/src/openapi.json; } > site/api/openapi.js
-          mkdir -p site/schemas && cp schemas/indimq.schema.json site/schemas/
-          mkdir -p site/demo
-          sed 's/const DEMO_FORCE = false;/const DEMO_FORCE = true;/' crates/indimq-dashboard/src/ui.html > site/demo/index.html
+        run: website/assemble.sh site
       - name: Build signed repos
         env:
           GPG_KEY_ID: ${{ vars.PKG_GPG_KEY_ID }}
