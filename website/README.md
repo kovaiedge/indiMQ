@@ -49,5 +49,3 @@ locally, run:
 mkdir -p demo && sed 's/const DEMO_FORCE = false;/const DEMO_FORCE = true;/' \
   ../crates/indimq-dashboard/src/ui.html > demo/index.html
 ```
-
-Replace `kovaiedge` with your GitHub organisation before publishing.
