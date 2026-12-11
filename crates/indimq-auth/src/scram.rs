@@ -29,7 +29,7 @@ fn h(b: &[u8]) -> [u8; 32] {
 
 pub fn random_bytes<const N: usize>() -> [u8; N] {
     let mut b = [0u8; N];
-    getrandom::getrandom(&mut b).expect("OS random source");
+    getrandom::fill(&mut b).expect("OS random source");
     b
 }
 
