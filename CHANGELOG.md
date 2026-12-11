@@ -4,6 +4,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [v0.1.0-rc.1]
 
+### Fixed
+- The client's `quic://` transport tries every address a host name resolves to, so `quic://localhost` no longer
+  times out where localhost resolves to `::1` first and the broker listens on IPv4.
+
 ### Changed
 - TCP keepalive is now on for client connections by default (60 s idle, 15 s interval, 4 probes); set
   `[listeners.tcp] keepalive = false` for the old behaviour.

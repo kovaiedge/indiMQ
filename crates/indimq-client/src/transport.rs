@@ -263,16 +263,43 @@ mod quic {
     }
 
     pub(crate) async fn open(host: &str, port: u16, o: &TlsOptions) -> Result<QuicIo> {
-        let addr: SocketAddr = tokio::net::lookup_host((host, port)).await?.next().ok_or_else(|| Error::InvalidUrl(format!("{host}: no address")))?;
-        let bind: SocketAddr = if addr.is_ipv6() { "[::]:0".parse().unwrap() } else { "0.0.0.0:0".parse().unwrap() };
+        let addrs: Vec<SocketAddr> = tokio::net::lookup_host((host, port)).await?.collect();
+        if addrs.is_empty() {
+            return Err(Error::InvalidUrl(format!("{host}: no address")));
+        }
         let tls = super::tls::config(o, true)?;
         let qc = quinn::crypto::rustls::QuicClientConfig::try_from((*tls).clone()).map_err(|e| Error::Tls(e.to_string()))?;
+        let cc = quinn::ClientConfig::new(Arc::new(qc));
+        let name = o.server_name.as_deref().unwrap_or(host).to_string();
+        // UDP has no connection refusal to fall back on, so a name that
+        // resolves to both ::1 and 127.0.0.1 (like localhost) would wait out
+        // the handshake timeout on the wrong one: try every address at once
+        // and keep the first that answers.
+        let mut tries = tokio::task::JoinSet::new();
+        for addr in addrs {
+            let (cc, name) = (cc.clone(), name.clone());
+            tries.spawn(async move { connect(addr, cc, &name).await });
+        }
+        let mut last = None;
+        while let Some(r) = tries.join_next().await {
+            match r {
+                Ok(Ok((ep, conn))) => {
+                    let (send, recv) = conn.open_bi().await.map_err(|e| Error::Io(io::Error::other(e)))?;
+                    return Ok(QuicIo { _ep: ep, conn, send, recv });
+                }
+                Ok(Err(e)) => last = Some(e),
+                Err(e) => last = Some(Error::Io(io::Error::other(e))),
+            }
+        }
+        Err(last.unwrap_or_else(|| Error::InvalidUrl(format!("{host}: no address"))))
+    }
+
+    async fn connect(addr: SocketAddr, cc: quinn::ClientConfig, name: &str) -> Result<(quinn::Endpoint, quinn::Connection)> {
+        let bind: SocketAddr = if addr.is_ipv6() { "[::]:0".parse().unwrap() } else { "0.0.0.0:0".parse().unwrap() };
         let mut ep = quinn::Endpoint::client(bind)?;
-        ep.set_default_client_config(quinn::ClientConfig::new(Arc::new(qc)));
-        let name = o.server_name.as_deref().unwrap_or(host);
+        ep.set_default_client_config(cc);
         let conn = ep.connect(addr, name).map_err(|e| Error::Tls(e.to_string()))?.await.map_err(|e| Error::Io(io::Error::other(e)))?;
-        let (send, recv) = conn.open_bi().await.map_err(|e| Error::Io(io::Error::other(e)))?;
-        Ok(QuicIo { _ep: ep, conn, send, recv })
+        Ok((ep, conn))
     }
 
     impl AsyncRead for QuicIo {
