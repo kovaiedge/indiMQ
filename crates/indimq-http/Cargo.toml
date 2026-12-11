@@ -1,0 +1,17 @@
+[package]
+name = "indimq-http"
+description = "Small HTTP/1.1 server and client with TLS for IndiMQ plugins (MCP, dashboard, webhooks)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+indimq = { workspace = true, features = ["tls"] }
+tokio = { workspace = true }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+webpki-roots = "1"
+tracing = { workspace = true }

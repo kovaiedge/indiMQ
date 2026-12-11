@@ -1,0 +1,27 @@
+[package]
+name = "indimq-sparkplug"
+description = "Sparkplug B plugin for IndiMQ: decoding, state tracking, sequence checks, UNS mirror"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+schema = ["dep:schemars"]
+
+[dependencies]
+indimq-codec = { workspace = true, features = ["sparkplug"] }
+schemars = { workspace = true, optional = true }
+indimq = { workspace = true }
+bytes = { workspace = true, features = ["std"] }
+prost = { version = "0.13", default-features = false, features = ["std", "derive"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+parking_lot = { workspace = true }
+
+[dev-dependencies]

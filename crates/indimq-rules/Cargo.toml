@@ -1,0 +1,29 @@
+[package]
+name = "indimq-rules"
+description = "SQL-like rule engine plugin for indimq"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+schema = ["dep:schemars"]
+default = ["sparkplug"]
+# Decode Sparkplug B payloads in rule SQL.
+sparkplug = ["dep:indimq-sparkplug"]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+indimq = { workspace = true }
+indimq-codec = { workspace = true }
+indimq-connectors = { workspace = true }
+indimq-sparkplug = { workspace = true, optional = true }
+bytes = { workspace = true, features = ["std"] }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+parking_lot = { workspace = true }
