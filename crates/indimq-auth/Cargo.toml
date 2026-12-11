@@ -1,0 +1,29 @@
+[package]
+name = "indimq-auth"
+description = "Authentication and dynamic ACL plugin for IndiMQ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+schema = ["dep:schemars"]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+indimq = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+tracing = { workspace = true }
+parking_lot = { workspace = true }
+tokio = { workspace = true }
+hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+base64 = "0.22"
+getrandom = "0.2"
