@@ -9,7 +9,7 @@
 //! user.
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::{Digest, Sha256};
 
 pub const METHOD: &str = "SCRAM-SHA-256";
