@@ -49,7 +49,7 @@ indimq-dashboard = { workspace = true, features = ["schema"], optional = true }
 indimq-config = { workspace = true, features = ["schema"] }
 tokio = { workspace = true }
 serde = { workspace = true }
-toml = "0.8"
+toml = "1.2"
 schemars = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
