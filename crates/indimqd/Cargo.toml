@@ -1,0 +1,224 @@
+[package]
+name = "indimqd"
+description = "IndiMQ MQTT broker daemon: clustering, persistence, rule engine, Sparkplug B, dashboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+# Everything. Build a smaller broker with --no-default-features plus the
+# features you want, e.g. `--no-default-features --features tls,persist,api`.
+# See docs/footprint.md for sizes.
+default = ["mimalloc", "tls", "ws", "persist", "quic", "pq", "dashboard", "api", "mcp", "rules", "sparkplug", "mqttsn"]
+# TLS listeners (mqtts, wss), TLS cluster links, HTTPS.
+tls = ["indimq/tls", "indimq-config/tls"]
+# WebSocket listeners (ws, wss).
+ws = ["indimq/ws", "indimq-config/ws"]
+# Retained messages, sessions and delayed messages on disk ([persistence]).
+persist = ["indimq/persist"]
+# MQTT over QUIC listeners (type = "quic").
+quic = ["tls", "indimq/quic", "indimq-config/quic"]
+# Post-quantum TLS key exchange (`[tls] key_exchange = "hybrid"`); builds aws-lc (needs a C compiler).
+pq = ["tls", "indimq/pq"]
+# The REST API on its own port ([api]), without the web console.
+api = ["tls", "dep:indimq-dashboard"]
+# The web console ([dashboard]) with Swagger UI; includes the REST API.
+dashboard = ["api", "indimq-dashboard/ui", "indimq-dashboard/swagger-ui"]
+# The MCP server for AI agents ([mcp], `indimqd mcp-stdio`).
+mcp = ["tls", "dep:indimq-mcp"]
+# The SQL rule engine and connectors ([[rules]], [[connectors]]).
+rules = ["tls", "dep:indimq-rules", "dep:indimq-connectors", "indimq-config/rules", "indimq-dashboard?/rules"]
+# Sparkplug B state tracking ([sparkplug]) and payload decoding in rules.
+sparkplug = ["dep:indimq-sparkplug", "indimq-rules?/sparkplug", "indimq-mcp?/sparkplug", "indimq-dashboard?/sparkplug"]
+# MQTT-SN gateway over UDP ([mqttsn]).
+mqttsn = ["dep:indimq-mqttsn"]
+
+[dependencies]
+indimq = { workspace = true }
+indimq-auth = { workspace = true, features = ["schema"] }
+indimq-rules = { workspace = true, features = ["schema"], optional = true }
+indimq-connectors = { workspace = true, features = ["schema"], optional = true }
+indimq-sparkplug = { workspace = true, features = ["schema"], optional = true }
+indimq-mcp = { workspace = true, features = ["schema"], optional = true }
+indimq-mqttsn = { workspace = true, features = ["schema"], optional = true }
+indimq-dashboard = { workspace = true, features = ["schema"], optional = true }
+indimq-config = { workspace = true, features = ["schema"] }
+tokio = { workspace = true }
+serde = { workspace = true }
+toml = "0.8"
+schemars = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi", "env-filter", "registry", "std"] }
+mimalloc = { version = "0.1", optional = true, default-features = false }
+tracing-appender = "0.2"
+
+[dev-dependencies]
+indimq-codec = { workspace = true }
+prost = { version = "0.13", default-features = false, features = ["std"] }
+rcgen = "0.13"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["handshake"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+bytes = { workspace = true, features = ["std"] }
+serde_json = { workspace = true }
+indimq-mcp = { workspace = true, features = ["sparkplug"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+indimq-http = { workspace = true }
+indimq-dashboard = { workspace = true, features = ["ui", "swagger-ui", "rules", "sparkplug"] }
+indimq-auth = { workspace = true }
+indimq-client = { workspace = true, features = ["full"] }
+
+# Integration tests drive a full-featured indimqd; a reduced build skips them.
+[[test]]
+name = "client"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "cluster"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "dashboard"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "drops"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "dynamic_acl"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "e2e"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "enhanced_auth"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "env_overrides"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "examples"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "https"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "mcp"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "mqtt5"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "mqttsn"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "persistence"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "pq"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn", "pq"]
+
+[[test]]
+name = "protection"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "protocol"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "schema"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "security"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "settings"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "sparkplug"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+[[test]]
+name = "transports"
+required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", "rules", "sparkplug", "mqttsn"]
+
+# ---------------------------------------------------------------- packaging
+# cargo deb -p indimqd            -> target/debian/indimq_<ver>-1_<arch>.deb
+# cargo generate-rpm -p crates/indimqd -> target/generate-rpm/indimq-<ver>-1.<arch>.rpm
+
+[package.metadata.deb]
+name = "indimq"
+maintainer = "The IndiMQ Authors <maintainers@example.com>"
+copyright = "2026, The IndiMQ Authors"
+license-file = ["../../LICENSE-APACHE", "0"]
+extended-description = """\
+IndiMQ is a lightweight, high-throughput MQTT 3.1.1/5.0 broker written in \
+Rust, with TLS/WebSocket listeners, cluster linking, a SQL rule engine, \
+connectors, Sparkplug B support, dynamic ACLs and an MCP server."""
+section = "net"
+priority = "optional"
+depends = "$auto, adduser"
+conf-files = ["/etc/indimq/indimq.toml"]
+maintainer-scripts = "../../packaging/debian/"
+systemd-units = { unit-name = "indimq", unit-scripts = "../../packaging/systemd/", enable = true, start = false }
+assets = [
+    ["target/release/indimqd", "usr/bin/", "755"],
+    ["target/release/indimq", "usr/bin/", "755"],
+    ["../../packaging/indimq.toml", "etc/indimq/indimq.toml", "640"],
+    ["../../indimq.example.toml", "usr/share/doc/indimq/indimq.example.toml", "644"],
+    ["../../docs/configuration.md", "usr/share/doc/indimq/configuration.md", "644"],
+    ["../../schemas/indimq.schema.json", "usr/share/indimq/indimq.schema.json", "644"],
+    ["../../packaging/sysctl-99-indimq.conf", "usr/share/doc/indimq/sysctl-99-indimq.conf", "644"],
+    ["../../README.md", "usr/share/doc/indimq/README.md", "644"],
+    ["../../SECURITY.md", "usr/share/doc/indimq/SECURITY.md", "644"],
+    ["../../LICENSE-MIT", "usr/share/doc/indimq/LICENSE-MIT", "644"],
+    ["../../LICENSE-APACHE", "usr/share/doc/indimq/LICENSE-APACHE", "644"],
+    ["../../NOTICE", "usr/share/doc/indimq/NOTICE", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "indimq"
+summary = "Lightweight, high-throughput MQTT 3.1.1/5.0 broker"
+license = "MIT OR Apache-2.0"
+url = "https://github.com/kovaiedge/IndiMQ"
+pre_install_script = "../../packaging/rpm/preinstall.sh"
+post_install_script = "../../packaging/rpm/postinstall.sh"
+pre_uninstall_script = "../../packaging/rpm/preuninstall.sh"
+post_uninstall_script = "../../packaging/rpm/postuninstall.sh"
+assets = [
+    { source = "target/release/indimqd", dest = "/usr/bin/indimqd", mode = "755" },
+    { source = "target/release/indimq", dest = "/usr/bin/indimq", mode = "755" },
+    { source = "../../packaging/indimq.toml", dest = "/etc/indimq/indimq.toml", mode = "640", config = "noreplace" },
+    { source = "../../packaging/systemd/indimq.service", dest = "/usr/lib/systemd/system/indimq.service", mode = "644" },
+    { source = "../../indimq.example.toml", dest = "/usr/share/doc/indimq/indimq.example.toml", mode = "644", doc = true },
+    { source = "../../docs/configuration.md", dest = "/usr/share/doc/indimq/configuration.md", mode = "644", doc = true },
+    { source = "../../schemas/indimq.schema.json", dest = "/usr/share/indimq/indimq.schema.json", mode = "644" },
+    { source = "../../packaging/sysctl-99-indimq.conf", dest = "/usr/share/doc/indimq/sysctl-99-indimq.conf", mode = "644", doc = true },
+    { source = "../../README.md", dest = "/usr/share/doc/indimq/README.md", mode = "644", doc = true },
+    { source = "../../LICENSE-MIT", dest = "/usr/share/licenses/indimq/LICENSE-MIT", mode = "644", doc = true },
+    { source = "../../LICENSE-APACHE", dest = "/usr/share/licenses/indimq/LICENSE-APACHE", mode = "644", doc = true },
+    { source = "../../NOTICE", dest = "/usr/share/licenses/indimq/NOTICE", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+"/bin/sh" = "*"
