@@ -29,4 +29,4 @@ tracing = { workspace = true }
 parking_lot = "0.12"
 
 [dev-dependencies]
-toml = "0.8"
+toml = "1.2"

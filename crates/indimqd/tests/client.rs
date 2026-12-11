@@ -227,8 +227,9 @@ fn pki() -> Pki {
     let mut ca_p = CertificateParams::new(vec![]).unwrap();
     ca_p.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     let ca = ca_p.self_signed(&ca_key).unwrap();
+    let issuer = rcgen::Issuer::from_params(&ca_p, &ca_key);
     let srv_key = KeyPair::generate().unwrap();
-    let srv = CertificateParams::new(vec!["localhost".into()]).unwrap().signed_by(&srv_key, &ca, &ca_key).unwrap();
+    let srv = CertificateParams::new(vec!["localhost".into()]).unwrap().signed_by(&srv_key, &issuer).unwrap();
     std::fs::write(dir.join("server.pem"), srv.pem()).unwrap();
     std::fs::write(dir.join("server.key"), srv_key.serialize_pem()).unwrap();
     Pki { dir, ca_pem: ca.pem() }

@@ -204,8 +204,9 @@ fn cluster_pki(tag: &str) -> std::path::PathBuf {
     let mut ca_p = CertificateParams::new(vec![]).unwrap();
     ca_p.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     let ca = ca_p.self_signed(&ca_key).unwrap();
+    let issuer = rcgen::Issuer::from_params(&ca_p, &ca_key);
     let key = KeyPair::generate().unwrap();
-    let cert = CertificateParams::new(vec!["indimq-cluster".into()]).unwrap().signed_by(&key, &ca, &ca_key).unwrap();
+    let cert = CertificateParams::new(vec!["indimq-cluster".into()]).unwrap().signed_by(&key, &issuer).unwrap();
     std::fs::write(dir.join("ca.pem"), ca.pem()).unwrap();
     std::fs::write(dir.join("node.pem"), cert.pem()).unwrap();
     std::fs::write(dir.join("node.key"), key.serialize_pem()).unwrap();
