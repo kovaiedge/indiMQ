@@ -5,6 +5,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 ## [v0.1.0-rc.1]
 
 ### Changed
+- Storage moved to redb 5 and the minimum Rust version is now 1.90. Database files written by earlier
+  builds (the `[persistence]` store, `metrics.redb` and the client offline store) can't be read: they are
+  renamed to `<name>.v2.bak` and a new file is started. With `fsync = false`, commits are now made durable
+  at least once a second, so a crash (not only a power loss) can lose up to a second of changes.
 - TCP keepalive is now on for client connections by default (60 s idle, 15 s interval, 4 probes); set
   `[listeners.tcp] keepalive = false` for the old behaviour.
 

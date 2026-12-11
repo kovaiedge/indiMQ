@@ -215,8 +215,8 @@ struct PersistenceSection {
     /// Commit early once this many changes are pending.
     #[serde(default = "d_max_batch")]
     max_batch: usize,
-    /// fsync every commit. Off is faster; data then survives a process crash
-    /// but not a power loss.
+    /// fsync every commit. Off is faster; commits are then made durable at
+    /// least once a second, so a crash can lose up to a second of changes.
     #[serde(default = "d_true")]
     fsync: bool,
 }

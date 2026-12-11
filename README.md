@@ -530,7 +530,7 @@ packaging/build.sh docker     # multi-arch image with buildx
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| `ci.yml` | push, PR | fmt, clippy `-D warnings`, tests on x86_64 + arm64, no_std / feature builds, MSRV 1.88, rustdoc, cargo-deny, coverage, `.deb`/`.rpm` builds, install tests on Debian/Ubuntu/Rocky/Fedora, multi-arch image build |
+| `ci.yml` | push, PR | fmt, clippy `-D warnings`, tests on x86_64 + arm64, no_std / feature builds, MSRV 1.90, rustdoc, cargo-deny, coverage, `.deb`/`.rpm` builds, install tests on Debian/Ubuntu/Rocky/Fedora, multi-arch image build |
 | `codeql.yml` | push, PR, weekly | CodeQL for Rust and for the workflows, dependency review on PRs |
 | `release.yml` | tag `v*.*.*` | tarballs (gnu + musl), packages, SHA256SUMS, SBOM, third-party licences, cosign + provenance, GitHub Release, signed APT/YUM repos on GitHub Pages, GHCR/Docker Hub images, optional crates.io |
 

@@ -7,7 +7,9 @@
 //! commit): a batch is committed `flush_interval` after its first change, or
 //! sooner once it holds `max_batch` changes. Every commit is atomic and, with
 //! `fsync` on, durable, so after a crash the database is the state as of the
-//! last commit: at most one flush interval of changes can be lost.
+//! last commit: at most one flush interval of changes can be lost. With
+//! `fsync` off, commits reach the disk at most [`LAZY_SYNC`] apart, so a
+//! crash can lose up to that much.
 //!
 //! What is stored, and when:
 //!
@@ -50,10 +52,15 @@ pub struct StoreConfig {
     pub flush_interval: Duration,
     /// Commit early once this many changes are pending.
     pub max_batch: usize,
-    /// fsync every commit. Off trades durability on power loss for speed
-    /// (data still survives a process crash).
+    /// fsync every commit. Off trades durability for speed: commits are made
+    /// durable at most one second apart, so a crash can lose up to a second
+    /// of changes.
     pub fsync: bool,
 }
+
+/// With `fsync` off, the longest a commit stays in memory before the next
+/// durable commit.
+pub const LAZY_SYNC: Duration = Duration::from_secs(1);
 
 impl StoreConfig {
     pub fn new(path: impl Into<PathBuf>) -> StoreConfig {
@@ -177,7 +184,7 @@ pub(crate) fn open(_cfg: &StoreConfig) -> io::Result<(Arc<Store>, Loaded)> {
 mod db {
     use std::{collections::HashMap, thread};
 
-    use redb::{Database, Durability, ReadableTable, TableDefinition};
+    use redb::{Database, DatabaseError, Durability, ReadableDatabase, ReadableTable, TableDefinition};
     use tracing::{error, info, warn};
 
     use super::*;
@@ -196,7 +203,7 @@ mod db {
         if let Some(dir) = cfg.path.parent().filter(|d| !d.as_os_str().is_empty()) {
             std::fs::create_dir_all(dir)?;
         }
-        let db = Database::create(&cfg.path).map_err(|x| io::Error::other(format!("store {}: {x}", cfg.path.display())))?;
+        let db = create(&cfg.path).map_err(|x| io::Error::other(format!("store {}: {x}", cfg.path.display())))?;
         // Make sure every table exists so reads never fail on a new file.
         let w = db.begin_write().map_err(e)?;
         w.open_table(RETAINED).map_err(e)?;
@@ -217,6 +224,23 @@ mod db {
         let c = cfg.clone();
         thread::Builder::new().name("indimq-store".into()).spawn(move || writer(db, rx, c))?;
         Ok((Arc::new(Store { tx }), loaded))
+    }
+
+    /// Opens or creates the database. A file from redb 2 (IndiMQ before
+    /// v0.1.0) cannot be read any more: it is renamed to `<name>.v2.bak` and a
+    /// new one is started.
+    fn create(path: &std::path::Path) -> Result<Database, DatabaseError> {
+        match Database::create(path) {
+            Err(DatabaseError::UpgradeRequired(v)) => {
+                let mut bak = path.as_os_str().to_owned();
+                bak.push(".v2.bak");
+                let bak = std::path::PathBuf::from(bak);
+                warn!(path = %path.display(), backup = %bak.display(), "store: file format v{v} is no longer supported; moved aside, starting empty");
+                std::fs::rename(path, &bak).map_err(|x| DatabaseError::Storage(x.into()))?;
+                Database::create(path)
+            }
+            r => r,
+        }
     }
 
     fn load(db: &Database) -> io::Result<Loaded> {
@@ -283,8 +307,21 @@ mod db {
     fn writer(db: Database, rx: mpsc::Receiver<Op>, cfg: StoreConfig) {
         let mut batch: Vec<Op> = Vec::with_capacity(256);
         let mut deadline: Option<Instant> = None;
+        let mut sync = SyncState::new(cfg.fsync);
         loop {
             let op = match deadline {
+                // A lazy commit is still only in memory: make it durable in time.
+                None if sync.pending => match rx.recv_timeout(sync.due().saturating_duration_since(Instant::now())) {
+                    Ok(op) => op,
+                    Err(mpsc::RecvTimeoutError::Timeout) => {
+                        sync.flush(&db);
+                        continue;
+                    }
+                    Err(mpsc::RecvTimeoutError::Disconnected) => {
+                        sync.flush(&db);
+                        return;
+                    }
+                },
                 None => match rx.recv() {
                     Ok(op) => op,
                     Err(_) => return,
@@ -292,24 +329,24 @@ mod db {
                 Some(d) => match rx.recv_timeout(d.saturating_duration_since(Instant::now())) {
                     Ok(op) => op,
                     Err(mpsc::RecvTimeoutError::Timeout) => {
-                        commit(&db, &mut batch, cfg.fsync);
+                        commit(&db, &mut batch, &mut sync, false);
                         deadline = None;
                         continue;
                     }
                     Err(mpsc::RecvTimeoutError::Disconnected) => {
-                        commit(&db, &mut batch, cfg.fsync);
+                        commit(&db, &mut batch, &mut sync, true);
                         return;
                     }
                 },
             };
             match op {
                 Op::Flush(done) => {
-                    commit(&db, &mut batch, cfg.fsync);
+                    commit(&db, &mut batch, &mut sync, true);
                     deadline = None;
                     let _ = done.send(());
                 }
                 Op::Close(done) => {
-                    commit(&db, &mut batch, cfg.fsync);
+                    commit(&db, &mut batch, &mut sync, true);
                     drop(db);
                     let _ = done.send(());
                     return;
@@ -317,7 +354,7 @@ mod db {
                 op => {
                     batch.push(op);
                     if batch.len() >= cfg.max_batch {
-                        commit(&db, &mut batch, cfg.fsync);
+                        commit(&db, &mut batch, &mut sync, false);
                         deadline = None;
                     } else if deadline.is_none() {
                         deadline = Some(Instant::now() + cfg.flush_interval);
@@ -327,21 +364,70 @@ mod db {
         }
     }
 
-    fn commit(db: &Database, batch: &mut Vec<Op>, fsync: bool) {
+    /// When `fsync` is off, commits are made with `Durability::None` (kept in
+    /// memory) and a durable commit follows within [`LAZY_SYNC`].
+    struct SyncState {
+        fsync: bool,
+        /// A non-durable commit has been made since the last durable one.
+        pending: bool,
+        last: Instant,
+    }
+
+    impl SyncState {
+        fn new(fsync: bool) -> SyncState {
+            SyncState { fsync, pending: false, last: Instant::now() }
+        }
+
+        fn due(&self) -> Instant {
+            self.last + LAZY_SYNC
+        }
+
+        /// Whether the next commit must be durable.
+        fn durable(&self, force: bool) -> bool {
+            self.fsync || force || Instant::now() >= self.due()
+        }
+
+        fn committed(&mut self, durable: bool) {
+            if durable {
+                self.pending = false;
+                self.last = Instant::now();
+            } else {
+                self.pending = true;
+            }
+        }
+
+        /// Makes earlier lazy commits durable with an empty durable commit.
+        fn flush(&mut self, db: &Database) {
+            if !self.pending {
+                return;
+            }
+            match db.begin_write().map_err(redb::Error::from).and_then(|w| w.commit().map_err(redb::Error::from)) {
+                Ok(()) => self.committed(true),
+                Err(x) => error!("store sync failed: {x}"),
+            }
+        }
+    }
+
+    fn commit(db: &Database, batch: &mut Vec<Op>, sync: &mut SyncState, force: bool) {
         if batch.is_empty() {
+            if force {
+                sync.flush(db);
+            }
             return;
         }
         let n = batch.len();
-        if let Err(x) = apply(db, batch, fsync) {
-            error!(changes = n, "store commit failed: {x}");
+        let durable = sync.durable(force);
+        match apply(db, batch, durable) {
+            Ok(()) => sync.committed(durable),
+            Err(x) => error!(changes = n, "store commit failed: {x}"),
         }
         batch.clear();
     }
 
-    fn apply(db: &Database, batch: &mut [Op], fsync: bool) -> Result<(), redb::Error> {
+    fn apply(db: &Database, batch: &mut [Op], durable: bool) -> Result<(), redb::Error> {
         let mut w = db.begin_write()?;
-        if !fsync {
-            w.set_durability(Durability::Eventual);
+        if !durable {
+            w.set_durability(Durability::None)?;
         }
         {
             let mut retained = w.open_table(RETAINED)?;
