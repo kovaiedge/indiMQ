@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MqttSettings",
+  "description": "Every live MQTT setting. Durations are whole seconds.",
+  "type": "object",
+  "properties": {
+    "max_packet_size": {
+      "description": "Largest MQTT packet accepted, in bytes.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_client_id_len": {
+      "description": "Longest client id accepted (at least 23).",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_topic_levels": {
+      "description": "Most levels in a topic name or filter.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_qos": {
+      "description": "Highest QoS accepted for publishes and granted to subscriptions (0-2).",
+      "type": "integer",
+      "format": "uint8",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "topic_alias_maximum": {
+      "description": "Topic aliases accepted from MQTT 5 clients (0 = none).",
+      "type": "integer",
+      "format": "uint16",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "retain_available": {
+      "description": "Retained messages are supported.",
+      "type": "boolean"
+    },
+    "wildcard_subscription": {
+      "description": "Wildcard (`+`, `#`) subscriptions are allowed.",
+      "type": "boolean"
+    },
+    "shared_subscription": {
+      "description": "Shared subscriptions (`$share/<group>/...`) are allowed.",
+      "type": "boolean"
+    },
+    "allow_dollar_publish": {
+      "description": "Clients may publish to `$` topics.",
+      "type": "boolean"
+    },
+    "allow_anonymous": {
+      "description": "Clients may connect without a username.",
+      "type": "boolean"
+    },
+    "max_connections": {
+      "description": "Connections accepted at once, over all listeners.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "idle_timeout_secs": {
+      "description": "Seconds a new connection may take to send CONNECT (and finish TLS).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "keep_alive_multiplier": {
+      "description": "A client is disconnected after keepalive × this without a packet.",
+      "type": "number",
+      "format": "float"
+    },
+    "max_keep_alive": {
+      "description": "Cap on the keepalive clients may ask for, in seconds (0 = accept any).",
+      "type": "integer",
+      "format": "uint16",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "max_inflight": {
+      "description": "Unacknowledged outbound QoS 1/2 messages per client (inflight window).",
+      "type": "integer",
+      "format": "uint16",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "receive_maximum": {
+      "description": "Inbound QoS 2 messages awaiting PUBREL per client (MQTT 5 Receive Maximum).",
+      "type": "integer",
+      "format": "uint16",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "max_queued": {
+      "description": "Messages queued per session (like EMQX's max mailbox size / max_mqueue_len).",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_queued_bytes": {
+      "description": "Payload bytes queued per session, 0 = no limit (like EMQX's max heap size).",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "queue_qos0": {
+      "description": "Queue QoS 0 messages for offline persistent sessions too.",
+      "type": "boolean"
+    },
+    "session_expiry_secs": {
+      "description": "Session lifetime for MQTT 3.1.1 clients with clean_session = false, in seconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "max_session_expiry_secs": {
+      "description": "Upper bound for the MQTT 5 Session Expiry Interval, in seconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "max_subscriptions_per_client": {
+      "description": "Subscriptions per client.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_sessions": {
+      "description": "Sessions (connected and persisted).",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_retained": {
+      "description": "Retained messages stored.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_retained_payload": {
+      "description": "Retained messages with a larger payload are delivered but not stored (0 = no limit).",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "sys_interval_secs": {
+      "description": "Seconds between `$SYS/broker/...` updates (0 = off).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "delayed_enabled": {
+      "description": "Accept `$delayed/<seconds>/<topic>`.",
+      "type": "boolean"
+    },
+    "delayed_max_secs": {
+      "description": "Longest delay, in seconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "delayed_max_messages": {
+      "description": "Delayed messages waiting at once.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "write_timeout_secs": {
+      "description": "Disconnect a client whose socket accepts no data for this many seconds (0 = never).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "flapping": {
+      "description": "Flapping detection: ban a client id that reconnects too often.",
+      "$ref": "#/$defs/Flapping"
+    },
+    "auth_failures": {
+      "description": "Ban a source IP after repeated failed logins.",
+      "$ref": "#/$defs/AuthFailures"
+    },
+    "slow_subscriber": {
+      "description": "Act on subscribers that cannot keep up.",
+      "$ref": "#/$defs/SlowSubscriber"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "max_packet_size",
+    "max_client_id_len",
+    "max_topic_levels",
+    "max_qos",
+    "topic_alias_maximum",
+    "retain_available",
+    "wildcard_subscription",
+    "shared_subscription",
+    "allow_dollar_publish",
+    "allow_anonymous",
+    "max_connections",
+    "idle_timeout_secs",
+    "keep_alive_multiplier",
+    "max_keep_alive",
+    "max_inflight",
+    "receive_maximum",
+    "max_queued",
+    "max_queued_bytes",
+    "queue_qos0",
+    "session_expiry_secs",
+    "max_session_expiry_secs",
+    "max_subscriptions_per_client",
+    "max_sessions",
+    "max_retained",
+    "max_retained_payload",
+    "sys_interval_secs",
+    "delayed_enabled",
+    "delayed_max_secs",
+    "delayed_max_messages",
+    "write_timeout_secs",
+    "flapping",
+    "auth_failures",
+    "slow_subscriber"
+  ],
+  "$defs": {
+    "Flapping": {
+      "description": "Flapping detection.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Detect flapping clients.",
+          "type": "boolean"
+        },
+        "window_secs": {
+          "description": "Counting window, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "max_connects": {
+          "description": "Connections allowed in the window.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "ban_secs": {
+          "description": "Ban length, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "window_secs",
+        "max_connects",
+        "ban_secs"
+      ]
+    },
+    "AuthFailures": {
+      "description": "Failed-login protection.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Ban IPs after repeated failed logins.",
+          "type": "boolean"
+        },
+        "window_secs": {
+          "description": "Counting window, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "max_failures": {
+          "description": "Failed logins allowed in the window.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "ban_secs": {
+          "description": "Ban length, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "window_secs",
+        "max_failures",
+        "ban_secs"
+      ]
+    },
+    "SlowSubscriber": {
+      "description": "Slow-subscriber protection.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Detect slow subscribers.",
+          "type": "boolean"
+        },
+        "max_backlog": {
+          "description": "Queued messages above which a client counts as slow.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "ack_timeout_secs": {
+          "description": "In-flight messages unacknowledged this long count as slow, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "grace_secs": {
+          "description": "How long a client must stay slow before acting, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "action": {
+          "description": "`warn`, `disconnect` or `ban`.",
+          "type": "string"
+        },
+        "ban_secs": {
+          "description": "Ban length for `action = \"ban\"`, seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "max_backlog",
+        "ack_timeout_secs",
+        "grace_secs",
+        "action",
+        "ban_secs"
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Mounted from the ConfigMap in indimq.yaml.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "mqtt"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[persistence]
+path = "/var/lib/indimq/indimq.redb"
+
+[dashboard]
+bind = "0.0.0.0:18083"
+[[dashboard.users]]
+username = "admin"
+password = "admin-change-me"
+role = "admin"

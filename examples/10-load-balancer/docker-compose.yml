@@ -1,0 +1,10 @@
+services:
+  haproxy:
+    image: haproxy:3.0
+    volumes: ["./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    ports: ["1883:1883"]
+  broker-1: &b
+    image: ghcr.io/kovaiedge/indimq:latest
+    command: ["-c", "/etc/indimq/indimq.toml"]
+    volumes: ["./indimq.toml:/etc/indimq/indimq.toml:ro"]
+  broker-2: *b

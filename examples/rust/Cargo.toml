@@ -1,0 +1,11 @@
+[package]
+name = "indimq-examples"
+description = "Examples of embedding the IndiMQ broker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+indimq = { workspace = true }
+tokio = { workspace = true }

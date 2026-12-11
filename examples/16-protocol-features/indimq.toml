@@ -1,0 +1,36 @@
+# MQTT 5 extras and broker-side topic tooling.
+[broker]
+allow_anonymous = true
+response_information = "responses/{client_id}"   # MQTT 5 request/response helper
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[delayed]                     # publish to $delayed/<seconds>/<topic>
+enabled = true
+max_delay_secs = 86400
+max_messages = 10000
+
+# Old devices publish legacy/<line>/temp; everyone else reads plant/<line>/temperature.
+[[rewrite]]
+action = "publish"
+source = "legacy/+/temp"
+dest = "plant/{1}/temperature"
+
+# Devices subscribe to "my/cmd"; it means their own command topic.
+[[rewrite]]
+action = "subscribe"
+source = "my/cmd"
+dest = "devices/{client_id}/cmd"
+
+# Every client is subscribed to broadcast notices at connect.
+[[auto_subscribe]]
+topic = "broadcast/#"
+qos = 1
+
+# Uncomment to send MQTT 5 clients to another node (maintenance, migration).
+# [redirect]
+# server_reference = "mqtt2.example.com:1883"
+# permanent = false

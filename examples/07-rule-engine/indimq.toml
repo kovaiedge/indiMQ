@@ -1,0 +1,42 @@
+# SQL rule engine: derive alerts, republish, call an HTTPS webhook, audit.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[[connectors]]
+name = "ops-webhook"
+type = "webhook"
+url = "https://hooks.example.com/indimq/alerts"   # https:// verified against public CAs
+headers = { Authorization = "Bearer replace-me" }
+# ca_file = "certs/ca.pem"          # private CA
+# client_cert = "certs/client.pem"  # mutual TLS to the receiver
+# client_key = "certs/client.key"
+
+[[connectors]]
+name = "audit"
+type = "file"
+path = "data/audit.jsonl"
+
+[[rules]]
+name = "overheat"
+sql = '''
+  SELECT clientid, payload.temp AS temp, split(topic, '/')[1] AS line
+  FROM "plant/+/temperature"
+  WHERE payload.temp > 80
+'''
+actions = [
+  { type = "republish", topic = "alerts/${line}/overheat", qos = 1 },
+  { type = "connector", name = "ops-webhook" },
+]
+
+[[rules]]
+name = "connections"
+sql = '''
+  SELECT clientid, username, peerhost, payload.event AS event, timestamp
+  FROM "$events/client_connected", "$events/client_disconnected"
+'''
+actions = [{ type = "connector", name = "audit" }]

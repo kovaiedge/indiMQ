@@ -1,0 +1,26 @@
+# Sparkplug B host features and a Unified Namespace.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[sparkplug]
+state_prefix = "$sparkplug/state"   # retained online/offline state per node and device
+events_topic = "$sparkplug/events"  # seq gaps, stale deaths, decode errors
+json_prefix = "spJSON"              # decoded JSON mirror of every Sparkplug message
+metric_prefix = "uns"               # uns/<group>/<edge node>[/<device>]/<metric>
+retain_metrics = true
+rebirth_on_error = true             # ask a node to rebirth after a seq gap
+rebirth_interval_secs = 30
+
+[[rules]]
+name = "overtemp"
+sql = '''
+  SELECT topic, sp_metric(payload, 'Temperature') AS t
+  FROM "spBv1.0/+/DDATA/+/+"
+  WHERE sp_metric(payload, 'Temperature') > 80
+'''
+actions = [{ type = "republish", topic = "alerts/overtemp", qos = 1 }]

@@ -1,0 +1,27 @@
+# TLS everywhere. Run ../gen-certs.sh first (or point to real certificates).
+[broker]
+allow_anonymous = true      # identity comes from client certificates below
+
+[[listeners]]
+name = "mqtts"
+type = "tls"
+bind = "0.0.0.0:8883"
+cert = "certs/server.pem"
+key = "certs/server.key"
+
+[[listeners]]
+name = "mtls"
+type = "tls"
+bind = "0.0.0.0:8884"
+cert = "certs/server.pem"
+key = "certs/server.key"
+client_ca = "certs/ca.pem"  # verify client certificates against this CA
+require_client_cert = true  # refuse clients without one
+
+[[listeners]]
+name = "browsers"
+type = "wss"
+bind = "0.0.0.0:8085"
+path = "/mqtt"
+cert = "certs/server.pem"
+key = "certs/server.key"

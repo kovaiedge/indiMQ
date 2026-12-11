@@ -1,0 +1,21 @@
+# Cluster node b. Same secret and CA on every node.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "mqtt"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[cluster]
+node_name = "node-b"
+bind = "0.0.0.0:7883"
+peers = ["node-a:7883", "node-c:7883"]
+secret = "change-this-long-random-cluster-secret"
+cert = "certs/server.pem"      # node certificate, SAN includes server_name
+key = "certs/server.key"
+ca = "certs/ca.pem"
+server_name = "indimq-cluster"
+
+[persistence]
+path = "data/indimq.redb"

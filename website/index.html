@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndiMQ · open-source MQTT broker in Rust</title>
+<script>try{const t=localStorage.getItem('indimq.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%2016h7.5%22%20stroke%3D%22%230e1e3f%22/%3E%3Cpath%20d%3D%22M4%2010h3.5c3%200%204.5-1%206-3%22%20stroke%3D%22%23fe9834%22/%3E%3Cpath%20d%3D%22M4%2022h3.5c3%200%204.5%201%206%203%22%20stroke%3D%22%231b880e%22/%3E%3Cpath%20d%3D%22M17.6%2013.9%2022.4%2010.2M17.6%2018.1l4.8%203.7%22%20stroke%3D%22%230e1e3f%22/%3E%3Ccircle%20cx%3D%2215.6%22%20cy%3D%2216%22%20r%3D%223.2%22%20stroke%3D%22%230e1e3f%22/%3E%3Ccircle%20cx%3D%2224.6%22%20cy%3D%228.6%22%20r%3D%222.7%22%20stroke%3D%22%230e1e3f%22/%3E%3Ccircle%20cx%3D%2224.6%22%20cy%3D%2223.4%22%20r%3D%222.7%22%20stroke%3D%22%230e1e3f%22/%3E%3Ccircle%20cx%3D%2215.6%22%20cy%3D%225%22%20r%3D%222.5%22%20stroke%3D%22%23fe9834%22/%3E%3Ccircle%20cx%3D%2215.6%22%20cy%3D%2227%22%20r%3D%222.5%22%20stroke%3D%22%231b880e%22/%3E%3Cpath%20d%3D%22M21%2016h5%22%20stroke%3D%22%231b880e%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2228.6%22%20cy%3D%2216%22%20r%3D%221.9%22%20fill%3D%22%231b880e%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Product site for IndiMQ, an open-source MQTT broker written in Rust, laid out like the product pages of large MQTT platforms: announcement bar, mega-menu, hero with install command and device-to-cloud flow, numbered capabilities, benefit cards with measured numbers, dashboard showcase, deployment options, filterable use cases, FAQ and footer.">
+<meta name="description" content="IndiMQ is a lightweight, high-throughput open-source MQTT broker in Rust: one 13 MB binary with clustering, persistence, a SQL rule engine, Sparkplug B, MQTT-SN, QUIC, a live dashboard and an MCP server for AI agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  an open-source product site for engineers: plain, exact, nothing claimed that the repository can't show
+   LAYOUT follows the section order of enterprise MQTT product pages (announcement, menu, hero + install + flow,
+          numbers, why, numbered capabilities, benefit cards, dashboard, deploy, use cases, FAQ, CTA, footer)
+   COLOUR white and soft grey grounds, logo navy #0e1e3f for dark bands, indigo #2f33c8 for actions,
+          saffron #fe9834 and green #1b880e from the logo as accents
+   TYPE   Figtree 800 headings, Figtree text, JetBrains Mono for commands and topics */
+/* site:css */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0c19);--ink:light-dark(#121427,#eceefa);--mute:light-dark(#555a78,#a6a9c8);--soft:light-dark(#f4f5fb,#121530);--card:light-dark(#ffffff,#111430);--line:light-dark(#e3e5f1,#252a4b);--indigo:light-dark(#2f33c8,#8286ff);--indigo-s:light-dark(#eceeff,#1c1f4a);--deep:#0e1e3f;--deep2:#13284f;--green:light-dark(#1b880e,#45ba2e);--amber:#fe9834;--coral:#ef5a3c;--shadow:0 1px 2px #0e1e3f0f,0 8px 28px #0e1e3f12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-weight:800;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+p{margin:0}a{color:var(--indigo)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4.5vw,18px)}
+.sec{padding:clamp(64px,8vw,112px) 0}
+.sec.soft{background:var(--soft)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);display:inline-flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--amber)}
+.head{max-width:760px;display:flex;flex-direction:column;gap:14px;margin-bottom:clamp(32px,4vw,52px)}
+.head.c{margin-inline:auto;text-align:center;align-items:center}
+.head h2{font-size:clamp(32px,4vw,48px)}
+.head p{color:var(--mute);font-size:clamp(17px,1.4vw,19px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);color:var(--ink);background:var(--card);cursor:pointer;font:600 16px Figtree,sans-serif;white-space:nowrap;transition:border-color .15s,background .15s,transform .15s}
+.btn:hover{border-color:var(--indigo)}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}.btn.pri:hover{background:light-dark(#2428a8,#9a9dff)}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:15px}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.arrow{font-weight:600;text-decoration:none;display:inline-flex;gap:6px;align-items:center}.arrow::after{content:"→";transition:transform .15s}.arrow:hover::after{transform:translateX(3px)}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo b{color:#fe9834;font-weight:inherit}.logo svg{flex:none}
+.mk .n{stroke:light-dark(#0e1e3f,#eef1fb)}.mk [stroke="#1b880e"]{stroke:var(--green)}.mk circle[fill="#1b880e"]{fill:var(--green)}.mk.dk .n{stroke:#eef1fb}.mk.dk [stroke="#1b880e"]{stroke:#45ba2e}.mk.dk circle[fill="#1b880e"]{fill:#45ba2e}
+
+/* announcement + navigation */
+.ann{background:var(--deep);color:#dfe3ff;font-size:14.5px;text-align:center;padding:9px 16px}
+.ann a{color:#fff;font-weight:600;text-decoration:none}.ann a:hover{text-decoration:underline}
+.ann .tag{background:var(--amber);color:#1b1300;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:10px;font-size:12.5px}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;min-height:68px}
+.menu{display:flex;align-items:center;gap:4px;margin-left:18px}
+.menu>a,.dd>button{color:var(--ink);text-decoration:none;font:600 15.5px Figtree,sans-serif;padding:10px 12px;border-radius:8px;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.menu>a:hover,.dd>button:hover,.dd.open>button{background:var(--soft)}
+.dd{position:relative}
+.dd>button::after{content:"";width:7px;height:7px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.dd.open>button::after{transform:translateY(1px) rotate(225deg)}
+.panel{position:absolute;top:calc(100% + 10px);left:-12px;width:min(640px,90vw);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px #0e1e3f2e;padding:14px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.dd.open .panel{display:grid}
+.panel a{display:grid;grid-template-columns:38px minmax(0,1fr);gap:2px 12px;padding:12px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.panel a:hover,.panel a:focus-visible{background:var(--soft)}
+.panel a i{grid-row:span 2;width:38px;height:38px;border-radius:10px;background:var(--indigo-s);color:var(--indigo);display:grid;place-items:center}
+.panel a i svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.panel a b{font-weight:600;font-size:15.5px}.panel a span{font-size:13.5px;color:var(--mute);line-height:1.4}
+.side{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ghstar{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 10px;border-radius:8px}.ghstar:hover{background:var(--soft)}
+.ghstar svg{width:19px;height:19px;fill:currentColor}
+.thm,.burger{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-width:40px;min-height:40px;display:inline-grid;place-items:center;cursor:pointer;flex:none}.thm:hover,.burger:hover{border-color:var(--indigo)}
+.thm svg,.burger svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.burger{display:none}
+.mob{display:none}
+@media (max-width:1060px){.ghstar span{display:none}.side .btn:not(.pri){display:none}}
+@media (max-width:900px){.menu,.ghstar{display:none}.burger{display:inline-grid}
+ .mob{position:fixed;inset:68px 0 0;background:var(--bg);z-index:19;overflow-y:auto;padding:12px max(4.5vw,18px) 40px;border-top:1px solid var(--line)}
+ .mob.open{display:block}.mob h4{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+ .mob a{display:block;padding:11px 0;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:1px solid var(--line)}
+ .mob .btn{display:flex;margin-top:18px;border-bottom:1.5px solid var(--indigo)}}
+@media (max-width:480px){.side .btn.pri{display:none}}
+footer{background:var(--deep);color:#c9cbf2;padding:56px 0 28px;font-size:15px}
+.fg{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:28px}
+footer h4{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+footer a{color:#dfe2ff;text-decoration:none;display:block;padding:4px 0}footer a:hover{color:#fff;text-decoration:underline}
+footer .about p{margin:12px 0 18px;max-width:34ch}
+.fb{border-top:1px solid #ffffff1f;margin-top:40px;padding-top:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#a9adf0}
+.fb a{display:inline;padding:0}
+@media (max-width:900px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fg .about{grid-column:1/-1}}
+.menu>a[aria-current],.panel a[aria-current] b,.mob a[aria-current]{color:var(--indigo)}
+/* sub-page header: same light hero ground as the home page */
+.phead{padding:clamp(36px,5vw,64px) 0 clamp(28px,3.5vw,44px);background:radial-gradient(1000px 420px at 88% -20%,light-dark(#eceeff,#171a45),transparent 65%),radial-gradient(600px 300px at 0% 0%,light-dark(#fff3e6,#1a1428),transparent 60%);border-bottom:1px solid var(--line)}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:14px}.crumbs a{color:var(--mute);text-decoration:none}.crumbs a:hover{color:var(--indigo);text-decoration:underline}.crumbs i{font-style:normal;opacity:.6}
+.phead h1{font-size:clamp(36px,4.6vw,56px);margin:12px 0 14px}
+.phead .lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:72ch}.phead .lead+.lead{margin-top:10px}
+.phead .lead code{background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.86em}
+.chipl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chipl a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
+.chipl a:hover{border-color:var(--indigo);color:var(--indigo)}
+.callout{display:flex;gap:12px;align-items:flex-start;background:light-dark(#fff7e8,#2a2112);border:1px solid light-dark(#f6d9a6,#5b4524);color:light-dark(#5a4300,#f3d9a8);border-radius:12px;padding:12px 16px;font-size:15px;margin-top:22px;max-width:880px}
+.callout b{color:inherit}
+/* /site:css */
+/* hero */
+.hero{padding:clamp(48px,6vw,88px) 0 clamp(40px,5vw,64px);background:radial-gradient(1100px 480px at 85% -10%,light-dark(#eceeff,#171a45),transparent 65%),radial-gradient(700px 360px at 0% 10%,light-dark(#fff3e6,#1a1428),transparent 60%)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(38px,4.6vw,58px);margin:16px 0 20px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--indigo),#7a3fd0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:clamp(18px,1.6vw,21px);color:var(--mute);max-width:56ch}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.install{margin-top:28px;max-width:560px}
+.itabs{display:flex;gap:2px;margin-bottom:-1px}
+.itabs button{border:0;background:none;color:var(--mute);font:600 14px Figtree,sans-serif;padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer}
+.itabs button[aria-selected=true]{background:var(--deep);color:#fff}
+.icmd{background:var(--deep);color:#e6e7ff;border-radius:0 12px 12px 12px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px}
+.icmd code{flex:1;overflow-x:auto;white-space:nowrap;font-size:13.5px;scrollbar-width:thin}.icmd code::before{content:"$ ";color:#8f92d8}
+.copy{background:#ffffff1f;color:#fff;border:0;border-radius:8px;padding:7px 12px;font:600 13px Figtree,sans-serif;cursor:pointer;min-height:36px;flex:none}.copy:hover{background:#ffffff33}
+/* hero scene: devices publish into IndiMQ, which fans each message out to its subscribers */
+.scene{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:14px 14px 10px;overflow:hidden}
+.scene::before{content:"";position:absolute;inset:0;background:radial-gradient(320px 220px at 50% 50%,light-dark(#eceeff,#1a1d4a),transparent 70%);pointer-events:none}
+.scene svg{position:relative;display:block;width:100%;height:auto}
+.scene .lb{font:700 11px Figtree,sans-serif;letter-spacing:.1em;fill:var(--mute)}
+.scene .nm{font:600 13px Figtree,sans-serif;fill:var(--ink)}.scene .sb{font:12px Figtree,sans-serif;fill:var(--mute)}
+.scene .tp{font:600 11.5px "JetBrains Mono",monospace;fill:var(--ink)}
+.scene .chip{opacity:0}
+.scene .ring{transform-origin:280px 230px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene .halo{transform-origin:280px 230px;animation:halo 2.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.5);opacity:0}}
+.scene .nd{transition:transform .2s}.scene .nd.hit circle.bg{fill:color-mix(in srgb,var(--c) 22%,var(--card))}
+.scene .stat{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative;padding:8px 8px 2px;border-top:1px solid var(--line);margin-top:4px;font-size:13.5px;color:var(--mute)}
+.scene .stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:980px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+
+/* numbers strip */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.nums div{padding:22px 26px;border-left:1px solid var(--line)}.nums div:first-child{border-left:0}
+.nums b{display:block;font-size:clamp(30px,3.4vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.nums span{color:var(--mute);font-size:15px}
+.nums-note{text-align:center;color:var(--mute);font-size:14px;margin-top:14px}
+@media (max-width:860px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums div:nth-child(3){border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}}
+.works{margin-top:44px;text-align:center}
+.works p{color:var(--mute);font-size:15px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;color:var(--mute);background:var(--card)}
+
+/* why */
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.why h2{font-size:clamp(32px,4vw,48px);margin:14px 0 16px}.why p{color:var(--mute);font-size:18px;margin-bottom:18px}
+.whyg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.whyg div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.whyg b{display:block;font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.03em;color:var(--indigo);line-height:1.15}
+.whyg span{color:var(--mute);font-size:15.5px}
+@media (max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
+
+/* capabilities 01-04 */
+.caps{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.capl{display:flex;flex-direction:column;gap:10px}
+.cap{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:18px 20px;border-radius:14px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.cap:hover{background:var(--soft)}
+.cap[aria-selected=true]{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.cap .no{grid-row:span 2;font:800 15px "JetBrains Mono",monospace;color:var(--mute);padding-top:3px}
+.cap[aria-selected=true] .no{color:var(--indigo)}
+.cap h3,.cap p,.cap ul{grid-column:2}.cap h3{font-size:21px}.cap p{color:var(--mute);font-size:15.5px;display:none}
+.cap[aria-selected=true] p{display:block}
+.cap ul{display:none;margin:10px 0 0;padding:0;list-style:none;gap:6px;font-size:15px}
+.cap[aria-selected=true] ul{display:grid}
+.cap li{display:flex;gap:10px}.cap li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);margin-top:10px;flex:none}
+.capv{position:sticky;top:96px;background:var(--deep);border-radius:20px;padding:clamp(20px,3vw,32px);color:#e6e8ff;min-height:440px;box-shadow:0 30px 70px #0e1e3f40;overflow:hidden}
+.capv h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a9adf0;margin-bottom:16px}
+.vp{display:none}.vp.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.port{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;padding:14px}
+.port b{display:block;color:#fff;font-size:16px}.port span{font:13px "JetBrains Mono",monospace;color:#b3b7ef}
+.port.hl{border-color:var(--amber)}
+.sess{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.sess .row{display:flex;justify-content:space-between;gap:10px;font-size:15px}.sess .row span{color:#b3b7ef}
+.sess .pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:#fe983433;color:#ffc37f}
+.bar{height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),#ffc37f);border-radius:4px}
+.evt{font:13px/1.9 "JetBrains Mono",monospace;color:#c9ccf6;background:#0006;border-radius:10px;padding:10px 14px;margin-top:14px}
+.evt b{color:#7ee06b;font-weight:600}
+.sql{font:13.5px/1.8 "JetBrains Mono",monospace;background:#0006;border-radius:12px;padding:14px 16px;color:#e6e8ff;white-space:pre-wrap;overflow-wrap:anywhere}
+.sql .k{color:#ffb15e}.sql .s{color:#7ee06b}
+.mini{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center;gap:6px;margin-top:18px}
+.mini div{background:#ffffff10;border:1px solid #ffffff22;border-radius:10px;padding:10px;font-size:13px;text-align:center}
+.mini div b{display:block;color:#fff;font-size:14px}
+.mini i{height:2px;background:#8f93ff;position:relative}.mini i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:#8f93ff;border-right:0}
+.ints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.int{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;padding:14px}
+.int i{width:36px;height:36px;border-radius:10px;background:#ffffff1a;display:grid;place-items:center;flex:none}.int i svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.8}
+.int b{color:#fff;display:block;font-size:15px}.int span{font-size:13.5px;color:#b3b7ef;line-height:1.4;display:block}
+@media (max-width:900px){.caps{grid-template-columns:minmax(0,1fr)}.capv{position:static;min-height:0}}
+@media (max-width:520px){.ports,.ints{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:minmax(0,1fr)}.mini i{height:16px;width:2px;justify-self:center}.mini i::after{display:none}}
+
+/* benefits */
+.ben{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.bc:hover{border-color:var(--indigo);transform:translateY(-2px);box-shadow:var(--shadow)}
+.bc .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--indigo-s);color:var(--indigo)}.bc .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.bc h3{font-size:20px;margin-top:6px}
+.bc .m{font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.bc p{color:var(--mute);font-size:15.5px;flex:1}
+.bc .arrow{font-size:15px}
+.fine{color:var(--mute);font-size:14px;margin-top:22px;max-width:90ch}
+@media (max-width:980px){.ben{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.ben{grid-template-columns:minmax(0,1fr)}}
+
+/* dashboard showcase */
+.dash{background:linear-gradient(180deg,var(--deep),#0a1530);color:#e8e9ff}
+.dash .head p{color:#b9bdf0}.dash .eyebrow{color:#a9adf0}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,52px);align-items:center}
+.shot{background:#f4f5fb;border-radius:14px;overflow:hidden;box-shadow:0 40px 90px #0008;color:#15162b;font-size:11px;border:1px solid #ffffff2e}
+.shot .tb{display:flex;gap:6px;padding:9px 12px;background:#e4e6f3}.shot .tb i{width:10px;height:10px;border-radius:50%;background:#c3c6e0}
+.shot .bd{display:grid;grid-template-columns:118px minmax(0,1fr);min-height:330px}
+.shot .sb{background:#0e1e3f;padding:12px 10px;display:flex;flex-direction:column;gap:3px;color:#c4c7f5}
+.shot .sb small{font-size:8px;font-weight:700;letter-spacing:.08em;color:#8e92d8;margin:8px 4px 2px}
+.shot .sb span{padding:4px 6px;border-radius:5px;font-size:10px}.shot .sb span.on{background:#fff;color:#0e1e3f;font-weight:700}
+.shot .mn{padding:12px;display:flex;flex-direction:column;gap:9px;background:#fff}
+.shot .crumb{font-size:9px;color:#6a6e90}.shot h5{margin:0;font-size:15px}
+.shot .k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.shot .k div{background:#f1f2fa;border-radius:7px;padding:6px 7px;font-size:9px;color:#5d6080}.shot .k b{display:block;font-size:14px;color:#15162b}
+.shot .k svg{width:100%;height:16px;display:block;margin-top:2px}
+.shot .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shot .pn{border:1px solid #e2e4f0;border-radius:8px;padding:7px;min-height:84px;position:relative}.shot .pn b{font-size:10px}
+.shot .pn svg{width:100%;height:68px;display:block}
+.dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.dl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.dl li i{width:28px;height:28px;border-radius:8px;background:#ffffff14;display:grid;place-items:center;color:var(--amber);font-style:normal;font-weight:800;font-size:14px}
+.dl b{color:#fff;display:block}.dl span{color:#b9bdf0;font-size:15.5px}
+.dash .ctas .btn{background:transparent;color:#fff;border-color:#ffffff55}.dash .ctas .btn.pri{background:#fff;color:var(--deep);border-color:#fff}
+@media (max-width:980px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.shot .bd{grid-template-columns:minmax(0,1fr)}.shot .sb{display:none}.shot .k{grid-template-columns:repeat(3,minmax(0,1fr))}.shot .k div:nth-child(n+4){display:none}}
+
+/* benchmarks */
+.bgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.env{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;position:sticky;top:96px}
+.env h3,.res h3{font-size:19px;margin-bottom:10px}.res h3{margin-top:26px}.res h3:first-child{margin-top:0}
+.env dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:14px 0 0;font-size:15.5px}
+.env dt{color:var(--mute);font-weight:600}.env dd{margin:0}
+.caveat{margin-top:16px;font-size:14.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 14px}
+.rs{color:var(--mute);font-size:15px;margin:-4px 0 10px}
+.res .tw{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.res table{width:100%;border-collapse:collapse;font-size:15.5px}.res th{text-align:left;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--soft);padding:10px 14px}
+.res td{padding:11px 14px;border-top:1px solid var(--line)}.res .r{text-align:right;white-space:nowrap}.res td b{font-weight:700}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15.5px}.facts li{position:relative;padding-left:18px}.facts li::before{content:"";position:absolute;left:0;top:10px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+@media (max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.env{position:static}}
+
+/* deploy */
+.dep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:36px}
+.dp{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.dp:hover{border-color:color-mix(in srgb,var(--indigo) 50%,var(--line))}
+.dp[aria-selected=true]{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-s)}
+.dp .ic{width:40px;height:40px;border-radius:10px;background:var(--indigo-s);color:var(--indigo);display:grid;place-items:center}.dp .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+.dp b{font-size:17px}.dp span{font-size:14.5px;color:var(--mute);line-height:1.45}
+.term{background:var(--deep);color:#e6e7ff;border-radius:16px;overflow:hidden}
+.term .th{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#ffffff0d;border-bottom:1px solid #ffffff14;font-size:13.5px;color:#b3b7ef}
+.term .th i{width:10px;height:10px;border-radius:50%;background:#ffffff26}.term .th span{margin-left:8px}.term .th .copy{margin-left:auto}
+.term pre{margin:0;padding:18px 20px;overflow-x:auto;line-height:1.75}.term .c{color:#8f92d8}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:30px}
+.steps div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px}
+.steps i{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:var(--indigo);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
+.steps h3{font-size:18px;padding-top:5px}.steps p{color:var(--mute);font-size:15.5px}
+@media (max-width:980px){.dep{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}@media (max-width:460px){.dep{grid-template-columns:minmax(0,1fr)}}
+
+/* use cases */
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.filt button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Figtree,sans-serif;cursor:pointer;min-height:40px}
+.filt button:hover{border-color:var(--indigo)}.filt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.use{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;transition:border-color .15s,transform .15s,box-shadow .15s}
+.use:hover{border-color:var(--indigo);transform:translateY(-2px);box-shadow:var(--shadow)}
+.use .art{height:132px;position:relative;overflow:hidden}
+.use .art svg{position:absolute;inset:0;width:100%;height:100%}.use .art .al{font:600 11.5px Figtree,sans-serif;fill:var(--mute)}
+.use .bd{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.use .tag{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.use h3{font-size:20px}.use p{color:var(--mute);font-size:15.5px;flex:1}
+.use code{font-size:13px;color:var(--indigo)}
+@media (max-width:980px){.uses{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.uses{grid-template-columns:minmax(0,1fr)}}
+
+/* open source + faq */
+.oss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.links2{display:grid;gap:10px}
+.links2 a{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 18px;text-decoration:none;color:var(--ink);font-weight:600}
+.links2 a:hover{border-color:var(--indigo)}.links2 a span{color:var(--mute);font-weight:400;font-size:14px}
+.faq{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 4px;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:400;color:var(--indigo);line-height:1;transition:transform .2s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{padding:0 4px 22px;color:var(--mute);max-width:75ch}.faq .a p+p{margin-top:10px}
+@media (max-width:900px){.oss{grid-template-columns:minmax(0,1fr)}}
+
+/* final CTA + footer */
+.cta{padding:clamp(28px,4vw,48px) 0 clamp(64px,7vw,96px)}
+.ctab{background:linear-gradient(120deg,var(--indigo),#5b2fc8);color:#fff;border-radius:24px;padding:clamp(32px,5vw,64px);display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;position:relative;overflow:hidden}
+.ctab::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;border:40px solid #ffffff12}
+.ctab h2{font-size:clamp(30px,3.6vw,44px);max-width:20ch}.ctab p{color:#dcdcff;margin-top:10px;font-size:18px}
+.ctab .btn{border-color:#ffffff80;color:#fff;background:transparent;position:relative;z-index:1}.ctab .btn.pri{background:#fff;color:var(--indigo);border-color:#fff}
+</style>
+</head>
+<body>
+
+<!-- site:header -->
+<div class="ann"><span class="tag">New</span>IndiMQ 0.1: MQTT settings, logs, backup and restore, and a Flows view in the dashboard. <a href="https://github.com/kovaiedge/IndiMQ/blob/main/CHANGELOG.md">Read the changelog →</a></div>
+
+<nav class="nav" aria-label="Main"><div class="wrap">
+  <a class="logo" href="index.html"><svg class="mk" width="41" height="30" viewBox="596 540 856 634" aria-hidden="true"><g fill="none" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><path d="M617 857 H790 C830 857 852 843 880 818 C910 785 950 726 1024 726 M790 857 C830 857 852 871 880 896 C910 929 950 988 1024 988" stroke="#0e1e3f" class="n"/><path d="M1023 726 A131 131 0 0 1 1108.2 756.6 M1023 988 A131 131 0 0 0 1108.2 957.4" stroke="#0e1e3f" stroke-linecap="butt" class="n"/><path d="M1056.2 832.4 L1178.3 739.1 M1056.2 881.6 L1178.3 974.9" stroke="#0e1e3f" stroke-linecap="butt" class="n"/><path d="M757 726 H790 C850 726 880 705 910 685 L991.3 625.4 M670 792 H770 C825 792 865 765 905 700" stroke="#fe9834"/><path d="M 757 988 H 790 C 850 988 880 1009 910 1029 L 991.3 1088.6 M 670 922 H 770 C 825 922 865 949 905 1014" stroke="#1b880e"/><path d="M1144.6 805.8 A131 131 0 0 1 1144.6 908.2 M1155 857 H1349.5" stroke="#1b880e" stroke-linecap="butt"/><circle cx="1024" cy="857" r="40.5" stroke="#0e1e3f" class="n"/><circle cx="1210.5" cy="714.5" r="40.5" stroke="#0e1e3f" class="n"/><circle cx="1210.5" cy="999.5" r="40.5" stroke="#0e1e3f" class="n"/><circle cx="1024" cy="601.5" r="40.5" stroke="#fe9834"/><circle cx="1024" cy="1112.5" r="40.5" stroke="#1b880e"/><circle cx="1390" cy="857" r="40.5" stroke="#1b880e"/></g><circle cx="705" cy="726" r="14" fill="#fe9834"/><circle cx="705" cy="988" r="14" fill="#1b880e"/></svg><span>Indi<b>MQ</b></span></a>
+  <div class="menu">
+    <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd-p">Product</button>
+      <div class="panel" id="dd-p">
+        <a href="index.html#capabilities"><i><svg viewBox="0 0 24 24"><path d="M4 12h5l2-5 2 10 2-5h5"/></svg></i><b>Capabilities</b><span>Connectivity, messaging, processing, integration</span></a>
+        <a href="index.html#dashboard"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 9v9"/></svg></i><b>Dashboard</b><span>Monitor and manage from a browser</span></a>
+        <a href="index.html#benchmarks"><i><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></i><b>Benchmarks</b><span>Measured throughput and the test machine</span></a>
+        <a href="index.html#deploy"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></i><b>Deploy</b><span>Packages, containers, Rust library, edge</span></a>
+        <a href="demo/index.html"><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></i><b>Live demo</b><span>The real dashboard with sample data</span></a>
+        <a href="index.html#faq"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg></i><b>FAQ</b><span>How it compares, licensing, readiness</span></a>
+      </div></div>
+    <a href="index.html#uses">Use cases</a>
+    <div class="dd"><button type="button" aria-expanded="false" aria-controls="dd-d">Docs</button>
+      <div class="panel" id="dd-d">
+        <a href="index.html#deploy"><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></i><b>Get started</b><span>Install and connect a first client</span></a>
+        <a href="configuration.html"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></i><b>Configuration reference</b><span>Every setting, generated from the code</span></a>
+        <a href="api/index.html"><i><svg viewBox="0 0 24 24"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v2c0 2-1 3-3 3"/></svg></i><b>REST API</b><span>OpenAPI reference with Swagger UI</span></a>
+        <a href="https://github.com/kovaiedge/IndiMQ/blob/main/docs/client.md"><i><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></i><b>Client libraries</b><span>Rust, Python, C and C++: reconnect, offline queue, Sparkplug B</span></a>
+        <a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples"><i><svg viewBox="0 0 24 24"><path d="M4 5h6l2 2h8v12H4z"/></svg></i><b>Examples</b><span>Ready-to-run scenarios, checked in CI</span></a>
+        <a href="https://github.com/kovaiedge/IndiMQ#readme"><i><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg></i><b>README</b><span>Features, rule engine, operations</span></a>
+        <a href="https://github.com/kovaiedge/IndiMQ/blob/main/CHANGELOG.md"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>Changelog</b><span>What changed in each release</span></a>
+      </div></div>
+    <a href="index.html#community">Community</a>
+    <a href="index.html#sponsor">Sponsor</a>
+  </div>
+  <div class="side">
+    <a class="ghstar" href="https://github.com/kovaiedge/IndiMQ" aria-label="IndiMQ on GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Star on GitHub</span></a>
+    <button class="thm" id="theme" type="button" aria-label="Theme"></button>
+    <a class="btn sm" href="demo/index.html">Live demo</a>
+    <a class="btn sm pri" href="index.html#deploy">Get started</a>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mob"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div>
+</nav>
+<div class="mob" id="mob">
+  <h4>Product</h4><a href="index.html#capabilities">Capabilities</a><a href="index.html#dashboard">Dashboard</a><a href="index.html#benchmarks">Benchmarks</a><a href="index.html#deploy">Deploy</a><a href="index.html#faq">FAQ</a>
+  <h4>Explore</h4><a href="index.html#uses">Use cases</a><a href="index.html#community">Community and support</a><a href="index.html#sponsor">Sponsor</a><a href="https://github.com/kovaiedge/IndiMQ">GitHub</a>
+  <h4>Docs</h4><a href="configuration.html">Configuration reference</a><a href="api/index.html">REST API</a><a href="https://github.com/kovaiedge/IndiMQ/blob/main/docs/client.md">Client library</a><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples">Examples</a><a href="https://github.com/kovaiedge/IndiMQ/blob/main/CHANGELOG.md">Changelog</a>
+  <a class="btn" href="demo/index.html">Live demo</a><a class="btn pri" href="index.html#deploy">Get started</a>
+</div>
+<!-- /site:header -->
+
+<header class="hero" id="top"><div class="wrap grid">
+  <div>
+    <span class="eyebrow">Open-source MQTT broker · written in Rust</span>
+    <h1>Small enough for the edge. <em>Fast enough for the cloud.</em></h1>
+    <p class="lead">IndiMQ connects sensors, PLCs, vehicles and apps through one 13 MB binary. It delivers a million QoS 1 messages a second, keeps sessions and queues safe on disk, and comes with clustering, a SQL rule engine, Sparkplug B and a live dashboard. No JVM, no external database, no internet connection needed.</p>
+    <div class="ctas"><a class="btn pri" href="#deploy">Get started</a><a class="btn" href="demo/index.html">Try the dashboard demo</a></div>
+    <div class="install">
+      <div class="itabs" role="tablist" aria-label="Quick install" id="itabs"></div>
+      <div class="icmd"><code id="icmd"></code><button class="copy" type="button" data-copy="#icmd">Copy</button></div>
+    </div>
+  </div>
+  <div class="scene">
+    <svg id="scene" viewBox="0 0 560 460" role="img" aria-label="Devices such as sensors, PLCs, vehicles and battery sensors publish messages to IndiMQ, which delivers each one to the dashboards, cloud services, databases and AI agents that subscribe to it"></svg>
+    <div class="stat" aria-hidden="true"><span><b id="sp">0</b> messages routed</span><span><b>0.9 ms</b> median delivery</span><span><b>0</b> lost</span></div>
+  </div>
+</div></header>
+
+<section class="sec" style="padding-top:clamp(20px,3vw,32px)" aria-label="Key numbers"><div class="wrap">
+  <div class="nums">
+    <div><b>3.5M</b><span>QoS 0 deliveries per second</span></div>
+    <div><b>1.0M</b><span>QoS 1 deliveries per second, p99 15 ms</span></div>
+    <div><b>8.6 KB</b><span>of memory per idle connection</span></div>
+    <div><b>0</b><span>external services to run</span></div>
+  </div>
+  <p class="nums-note">Measured on a 2-vCPU cloud VM with the load generator on the same machine. <a href="#benchmarks">How we measured</a></p>
+  <div class="works"><p>Works with the clients and tools you already use</p>
+    <div class="chips"><span>Mosquitto clients</span><span>Eclipse Paho</span><span>MQTT.js</span><span>Node-RED</span><span>Ignition</span><span>Kepware</span><span>Grafana</span><span>HAProxy</span><span>Kubernetes</span><span>systemd</span></div></div>
+</div></section>
+
+<section class="sec soft" id="why"><div class="wrap why">
+  <div><span class="eyebrow">Why IndiMQ</span><h2>Built for the places brokers actually run</h2>
+    <p>Factory networks are often cut off from the internet, edge boxes are small, and an outage on the floor stops production. IndiMQ keeps everything in one process with no runtime to install, keeps messages on disk, and shows you what it is doing from a browser that needs nothing from outside your network.</p>
+    <a class="arrow" href="#capabilities">See what's built in</a></div>
+  <div class="whyg">
+    <div><b>1 process</b><span>No JVM, no Erlang VM, no external database.</span></div>
+    <div><b>KB per client</b><span>Idle connections cost a few kilobytes of memory.</span></div>
+    <div><b>Air-gapped</b><span>The dashboard loads nothing from the internet.</span></div>
+    <div><b>MIT / Apache-2.0</b><span>Use it in closed or open products.</span></div>
+  </div>
+</div></section>
+
+<section class="sec" id="capabilities"><div class="wrap">
+  <div class="head"><span class="eyebrow">Capabilities</span><h2>Everything between the device and the application</h2><p>Connect any device, deliver every message, process it in the broker and send it where it needs to go.</p></div>
+  <div class="caps">
+    <div class="capl" role="tablist" aria-label="Capabilities" id="capl">
+      <button class="cap" role="tab" aria-selected="true" aria-controls="v1" id="c1"><span class="no">01</span><h3>Connectivity</h3><p>Every transport a device might use, on one broker, with real client IPs behind load balancers.</p><ul><li>MQTT 3.1, 3.1.1 and 5 over TCP, TLS and mutual TLS, with optional post-quantum key exchange</li><li>WebSocket, QUIC and Unix sockets</li><li>MQTT-SN gateway for battery sensors on UDP</li><li>PROXY protocol v1 and v2 behind HAProxy or an NLB</li></ul></button>
+      <button class="cap" role="tab" aria-selected="false" aria-controls="v2" id="c2"><span class="no">02</span><h3>Messaging</h3><p>Messages survive restarts, reconnects and slow consumers.</p><ul><li>Persistent sessions and offline queues on disk, group commit</li><li>Retained, delayed and expiring messages</li><li>Shared subscriptions, topic aliases, full MQTT 5 properties</li><li>Flapping, failed-login and slow-subscriber protection</li></ul></button>
+      <button class="cap" role="tab" aria-selected="false" aria-controls="v3" id="c3"><span class="no">03</span><h3>Processing</h3><p>Filter and reshape messages in the broker with SQL, and see each flow in the dashboard.</p><ul><li>SQL over JSON payloads, Sparkplug metrics and MQTT 5 properties</li><li>Client events such as connect and disconnect</li><li>Test a rule against a sample message before saving</li><li>Flows view of topics → rules → actions</li></ul></button>
+      <button class="cap" role="tab" aria-selected="false" aria-controls="v4" id="c4"><span class="no">04</span><h3>Integration</h3><p>Send data on to other brokers, services, files and AI agents.</p><ul><li>MQTT bridge with store-and-forward across uplink outages</li><li>HTTPS webhooks and audit files</li><li>Sparkplug B decoding into a Unified Namespace</li><li>MCP server for AI agents and Rust plugins</li><li>Client libraries for Rust, Python, C and C++, with reconnect, offline queue, Sparkplug B and MQTT-SN</li></ul></button>
+    </div>
+    <div class="capv" aria-live="polite">
+      <div class="vp on" id="v1" role="tabpanel" aria-labelledby="c1"><h4>Listeners in the example config</h4>
+        <div class="ports"><div class="port hl"><b>MQTT</b><span>tcp · :1883</span></div><div class="port"><b>MQTT over TLS</b><span>tls · :8883</span></div><div class="port"><b>WebSocket</b><span>ws · :8083</span></div><div class="port"><b>Secure WebSocket</b><span>wss · :8084</span></div><div class="port"><b>QUIC</b><span>udp · :14567</span></div><div class="port"><b>MQTT-SN gateway</b><span>udp · :1884</span></div><div class="port"><b>Behind a load balancer</b><span>PROXY v1/v2 · :1885</span></div><div class="port"><b>Local apps</b><span>unix socket</span></div></div></div>
+      <div class="vp" id="v2" role="tabpanel" aria-labelledby="c2"><h4>A persistent session across a restart</h4>
+        <div class="sess"><div class="row"><b>plc-line1-007</b><span class="pill">offline 12 min</span></div>
+          <div><div class="row" style="margin-bottom:6px"><span>Queued while offline</span><b>482 / 10,000</b></div><div class="bar"><i style="width:22%"></i></div></div>
+          <div><div class="row" style="margin-bottom:6px"><span>Inflight</span><b>0 / 32</b></div><div class="bar"><i style="width:0"></i></div></div>
+          <div class="row"><span>Session expiry</span><b>2 h</b></div></div>
+        <div class="evt">indimqd restarted (SIGKILL)<br>session plc-line1-007 restored<br>client reconnected, <b>482 messages delivered in order</b><br>retained plant/line1/status restored</div></div>
+      <div class="vp" id="v3" role="tabpanel" aria-labelledby="c3"><h4>A rule</h4>
+        <div class="sql"><span class="k">SELECT</span> clientid, payload.temp <span class="k">AS</span> t, user_properties.line <span class="k">AS</span> line
+<span class="k">FROM</span> <span class="s">"plant/+/temp"</span> <span class="k">WHERE</span> payload.temp &gt; 30</div>
+        <div class="mini"><div><b>plant/+/temp</b>topic filter</div><i></i><div><b>hot-chillers</b>rule</div><i></i><div><b>alerts/…</b>republish + webhook</div></div></div>
+      <div class="vp" id="v4" role="tabpanel" aria-labelledby="c4"><h4>Connectors and extensions</h4>
+        <div class="ints">
+          <div class="int"><i><svg viewBox="0 0 24 24"><path d="M4 12h6M14 12h6M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></i><div><b>MQTT bridge</b><span>to another broker, buffered while the link is down</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="13" r="1.5"/></svg></i><div><b>HTTPS webhook</b><span>POST rule output to a service</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></i><div><b>Audit file</b><span>append messages as JSON lines</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></i><div><b>Sparkplug B and UNS</b><span>decode, track state, publish readable metrics</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></i><div><b>MCP for AI agents</b><span>read stats and samples, publish to allowed topics</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/></svg></i><div><b>Rust plugins</b><span>one trait, or embed the broker in your program</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></i><div><b>Client libraries</b><span>Rust, Python, C and C++ clients that reconnect and queue offline, for any broker</span></div></div>
+          <div class="int"><i><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></i><div><b>Edge-node helpers</b><span>Sparkplug B births and deaths, MQTT-SN sensors</span></div></div>
+        </div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec soft" id="benefits"><div class="wrap">
+  <div class="head"><span class="eyebrow">Benefits</span><h2>Measured, not promised</h2><p>Numbers from the project's own benchmark and crash tests. Run them on your hardware with the tools in the repository.</p></div>
+  <div class="ben">
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h3>High throughput</h3><span class="m">1.0M msg/s</span><p>QoS 1 deliveries per second with every message acknowledged and a p99 latency of 15 ms, on a 2-vCPU VM.</p><a class="arrow" href="#benchmarks">Benchmarks</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Durable</h3><span class="m">≤ 20 ms</span><p>The most a hard crash can lose with persistence on. Sessions, queues and retained messages come back after SIGKILL.</p><a class="arrow" href="https://github.com/kovaiedge/IndiMQ#persistence-protection-and-protocol-extras">Persistence</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><h3>Small footprint</h3><span class="m">13 MB</span><p>One static binary with every feature, the dashboard included, for x86-64 and aarch64 gateways. An idle client costs 8.6 KB.</p><a class="arrow" href="#deploy">Downloads</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 8l3 8M16 8l-3 8M8.5 7h7"/></svg></span><h3>Clustering</h3><span class="m">Full mesh</span><p>Nodes link over mutual TLS. A message crosses a link only when the other node has a subscriber.</p><a class="arrow" href="https://github.com/kovaiedge/IndiMQ/tree/main/examples/05-cluster">Cluster example</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Secure, quantum-ready</h3><span class="m">TLS · ML-KEM · ACL</span><p>Mutual TLS with optional post-quantum key exchange (X25519MLKEM768), SCRAM-SHA-256 passwords, per-listener ACLs, bans and brute-force protection.</p><a class="arrow" href="https://github.com/kovaiedge/IndiMQ/blob/main/docs/post-quantum.md">Post-quantum TLS</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 13h4l3-7 4 12 3-5h4"/></svg></span><h3>Observable</h3><span class="m">30 days</span><p>Charts of connections, messages and drops with the reason for every drop, per-client metrics, logs and $SYS topics.</p><a class="arrow" href="demo/index.html">See the dashboard</a></div>
+  </div>
+</div></section>
+
+<section class="sec" id="benchmarks"><div class="wrap">
+  <div class="head"><span class="eyebrow">Benchmarks</span><h2>How the numbers were measured</h2><p>Every figure on this page comes from one set of runs on 10 December 2026. The raw results and the script that repeats them are in the repository, so you can check them on your own hardware.</p></div>
+  <div class="bgrid">
+    <div class="env"><h3>Test environment</h3>
+      <dl>
+        <dt>Machine</dt><dd>Cloud VM (KVM), 2 vCPU Intel Xeon @ 2.10 GHz, 7.8 GiB RAM</dd>
+        <dt>OS</dt><dd>Ubuntu 24.04.5 LTS, Linux 6.18</dd>
+        <dt>Build</dt><dd>IndiMQ 0.1.0 release build, Rust 1.97</dd>
+        <dt>Broker</dt><dd>One TCP listener, persistence on, other settings at their defaults; no TLS or login</dd>
+        <dt>Load</dt><dd>The project's load generator on the same VM over loopback, 10-second runs, 64-byte payloads, MQTT 3.1.1</dd>
+      </dl>
+      <p class="caveat">The broker and the load generator shared the two vCPUs, so these are conservative: a machine with more cores, or a separate load generator, gives higher numbers.</p>
+      <div class="ctas" style="margin-top:18px"><a class="btn sm" href="https://github.com/kovaiedge/IndiMQ/blob/main/docs/benchmarks.md">Full report</a><a class="btn sm" href="https://github.com/kovaiedge/IndiMQ/blob/main/bench/results-2026-12-10.jsonl">Raw results</a></div>
+    </div>
+    <div class="res">
+      <h3>Peak throughput, QoS 0</h3><p class="rs">Publishers send as fast as they can.</p>
+      <div class="tw"><table><thead><tr><th>Scenario</th><th class="r">Delivered / s</th><th class="r">Broker CPU</th></tr></thead><tbody>
+        <tr><td>4 publishers → 1 subscriber</td><td class="r"><b>1.82 M</b></td><td class="r">1.2 cores</td></tr>
+        <tr><td>4 publishers → 4 subscribers</td><td class="r"><b>3.47 M</b></td><td class="r">1.0 core</td></tr>
+        <tr><td>4 → 4, MQTT 5</td><td class="r"><b>3.14 M</b></td><td class="r">1.0 core</td></tr></tbody></table></div>
+      <h3>Sustained throughput, QoS 1</h3><p class="rs">The highest fixed rate with every message acknowledged and no backlog.</p>
+      <div class="tw"><table><thead><tr><th>Scenario</th><th class="r">Delivered / s</th><th class="r">Latency p50 / p99</th></tr></thead><tbody>
+        <tr><td>4 publishers → 4 subscribers</td><td class="r"><b>1.00 M</b></td><td class="r">0.9 / 15 ms</td></tr>
+        <tr><td>4 publishers → 1 subscriber</td><td class="r"><b>400 k</b></td><td class="r">1.7 / 30 ms</td></tr>
+        <tr><td>2 → 2, 1 KB payloads</td><td class="r"><b>200 k</b> (205 MB/s)</td><td class="r">0.8 / 7 ms</td></tr>
+        <tr><td>4 → 4 at a light 20 k/s</td><td class="r">80 k</td><td class="r">0.24 / 6 ms</td></tr></tbody></table></div>
+      <h3>Memory and durability</h3>
+      <ul class="facts"><li><b>37 MB</b> at start, <b>8.6 KB</b> per idle connection (10,000 connections, accepted at 2,000 per second)</li><li><b>13 MB</b> binary with every feature, post-quantum TLS included</li><li>With persistence on, changes are written within <b>20 ms</b>; after a SIGKILL the persistent session, its queued messages in order and the retained messages came back</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec dash" id="dashboard"><div class="wrap">
+  <div class="head"><span class="eyebrow">Dashboard</span><h2>Run the broker from a browser</h2><p>Served by the broker itself, with admin and viewer roles, HTTPS and API tokens. It loads nothing from the internet, so it works on isolated plant networks.</p></div>
+  <div class="dgrid">
+    <div class="shot" aria-hidden="true"><div class="tb"><i></i><i></i><i></i></div><div class="bd">
+      <div class="sb"><small>MONITORING</small><span class="on">Overview</span><span>Clients</span><span>Subscriptions</span><span>Drops</span><small>INTEGRATION</small><span>Flows</span><span>Rules</span><span>Connectors</span><small>MANAGEMENT</small><span>MQTT settings</span><span>Listeners</span><span>Cluster</span></div>
+      <div class="mn"><span class="crumb">Monitoring</span><h5>Overview</h5>
+        <div class="k" id="shotk"></div>
+        <div class="row2"><div class="pn"><b>Nodes</b><svg viewBox="0 0 200 68"><line x1="100" y1="34" x2="40" y2="34" stroke="#1b880e" stroke-width="2"/><line x1="100" y1="34" x2="160" y2="34" stroke="#1b880e" stroke-width="2"/><circle cx="100" cy="34" r="12" fill="#4b4fd8" opacity=".18"/><circle cx="100" cy="34" r="8" fill="#4b4fd8"/><circle cx="40" cy="34" r="6" fill="#1b880e"/><circle cx="160" cy="34" r="6" fill="#1b880e"/><text x="100" y="58" font-size="9" text-anchor="middle" fill="#15162b">node-a</text></svg></div>
+          <div class="pn"><b>Messages</b><svg viewBox="0 0 200 68" preserveAspectRatio="none" id="shotc"></svg></div></div></div></div></div>
+    <div>
+      <ul class="dl">
+        <li><i>1</i><div><b>Live overview</b><span>Connections, throughput and drops with sparklines, cluster topology, a health list and 30 days of interactive charts.</span></div></li>
+        <li><i>2</i><div><b>Clients and drops</b><span>Per-client metrics and detail pages; every dropped message counted by reason.</span></div></li>
+        <li><i>3</i><div><b>Rules, connectors and flows</b><span>Write and test SQL rules, manage connectors, see each flow drawn end to end.</span></div></li>
+        <li><i>4</i><div><b>Settings without restarts</b><span>MQTT settings, listeners, cluster peers, log level, users, and backup and restore.</span></div></li>
+      </ul>
+      <div class="ctas"><a class="btn pri" href="demo/index.html">Open the live demo</a><a class="btn" href="api/index.html">REST API</a></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="deploy"><div class="wrap">
+  <div class="head"><span class="eyebrow">Deploy anywhere</span><h2>Running in a minute, wherever you need it</h2><p>Packages for Debian, Ubuntu, RHEL and Fedora, a multi-arch container image, static binaries, or the Rust crate. No lock-in: it is your binary and your data.</p></div>
+  <div class="dep" role="tablist" aria-label="Deployment" id="dep"></div>
+  <div class="term"><div class="th"><i></i><i></i><i></i><span id="termt"></span><button class="copy" type="button" data-copy="#cmd">Copy</button></div><pre id="cmd" role="tabpanel"></pre></div>
+  <div class="steps">
+    <div><i>1</i><h3>Install</h3><p>The service starts on 127.0.0.1:1883 with a commented config in /etc/indimq/indimq.toml.</p></div>
+    <div><i>2</i><h3>Configure</h3><p>Add listeners, users and rules. <code>indimqd -c indimq.toml --check</code> validates before a restart. <a href="configuration.html">Every setting</a></p></div>
+    <div><i>3</i><h3>Connect</h3><p>Any MQTT client works: <code>mosquitto_sub -t '#' -v</code>, Paho, MQTT.js, Node-RED, Ignition, Kepware.</p></div>
+  </div>
+</div></section>
+
+<section class="sec soft" id="uses"><div class="wrap">
+  <div class="head"><span class="eyebrow">Use cases</span><h2>Where IndiMQ fits</h2><p>Each has a ready-to-run folder in <code>examples/</code>, checked in CI.</p></div>
+  <div class="filt" role="group" aria-label="Filter use cases" id="filt"></div>
+  <div class="uses" id="usel"></div>
+</div></section>
+
+<section class="sec" id="oss"><div class="wrap oss">
+  <div class="head" style="margin:0"><span class="eyebrow">Open source</span><h2>Built in the open, dual licensed</h2><p>IndiMQ is available under the MIT or the Apache 2.0 license, at your option, like most of the Rust ecosystem. Use it in products, appliances and services, closed or open.</p><p>Contributions are welcome: sign off your commits (DCO), keep <code>cargo clippy</code> clean, and add a test. Security issues go to security@kovaiedge.io or a private advisory.</p></div>
+  <div class="links2">
+    <a href="https://github.com/kovaiedge/IndiMQ">Source and issues<span>github.com/kovaiedge/IndiMQ</span></a>
+    <a href="https://github.com/kovaiedge/IndiMQ/discussions">Discussions<span>questions and ideas</span></a>
+    <a href="#sponsor">Sponsor<span>GitHub Sponsors, Open Collective</span></a>
+    <a href="https://github.com/kovaiedge/IndiMQ/blob/main/ROADMAP.md">Roadmap<span>ROADMAP.md</span></a>
+    <a href="https://github.com/kovaiedge/IndiMQ/blob/main/CONFORMANCE.md">MQTT spec coverage<span>CONFORMANCE.md</span></a>
+    <a href="https://github.com/kovaiedge/IndiMQ/blob/main/CONTRIBUTING.md">Contributing<span>CONTRIBUTING.md</span></a>
+    <a href="https://github.com/kovaiedge/IndiMQ/blob/main/SECURITY.md">Security policy<span>SECURITY.md</span></a>
+  </div>
+</div></section>
+
+<section class="sec soft" id="community"><div class="wrap">
+  <div class="head"><span class="eyebrow">Community and support</span><h2>Ask, chat, report</h2><p>Questions are answered in public, so each answer helps the next person. Maintainers and users answer on a best-effort basis; guaranteed response times come with paid support.</p></div>
+  <div class="ben">
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3>GitHub Discussions</h3><p>The place for "how do I…" and "why does…". Searchable, and indexed by search engines. Also ideas, show and tell, and release announcements.</p><a class="arrow" href="https://github.com/kovaiedge/IndiMQ/discussions">Ask a question</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 7c3-1.5 7-1.5 10 0l1.5 9c-1.5 1.3-3.3 2-5 2.3l-.8-1.6M7 7L5.5 16c1.5 1.3 3.3 2 5 2.3l.8-1.6"/><circle cx="9.5" cy="12.5" r="1"/><circle cx="14.5" cy="12.5" r="1"/></svg></span><h3>Discord</h3><p>Chat with users and maintainers. <code>#help</code> has one thread per question; <code>#edge-iot</code>, <code>#sparkplug</code> and <code>#clients</code> for the topics IndiMQ is used for; <code>#announcements</code> for releases.</p><a class="arrow" href="https://discord.gg/EHHBqJJtPa">Join the server</a></div>
+    <div class="bc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><h3>Email</h3><p><b>hello@kovaiedge.io</b> general and paid support<br><b>security@kovaiedge.io</b> vulnerabilities, privately<br><b>sponsors@kovaiedge.io</b> sponsorship and invoices<br><b>conduct@kovaiedge.io</b> code-of-conduct reports</p><a class="arrow" href="https://github.com/kovaiedge/IndiMQ/blob/main/SUPPORT.md">Getting help</a></div>
+  </div>
+  <p class="nums-note" style="margin-top:18px">Bugs and feature requests go to <a href="https://github.com/kovaiedge/IndiMQ/issues/new/choose">GitHub issues</a>. Everyone in IndiMQ spaces follows the <a href="https://github.com/kovaiedge/IndiMQ/blob/main/CODE_OF_CONDUCT.md">code of conduct</a>.</p>
+</div></section>
+
+<section class="sec" id="sponsor"><div class="wrap">
+  <div class="head"><span class="eyebrow">Sponsor</span><h2>Keep IndiMQ fast, secure and free</h2><p>Sponsorship pays for maintenance, security fixes, CI hardware (including arm64 gateways) and release work. Individuals and companies can sponsor monthly or once through GitHub Sponsors, or through Open Collective, which sends invoices and keeps a public ledger.</p></div>
+  <div class="ben">
+    <div class="bc"><h3>Backer</h3><span class="m">$5<small style="font-size:15px;font-weight:500;color:var(--mute)"> / month</small></span><p>Your name in the sponsors list on GitHub and here.</p></div>
+    <div class="bc"><h3>Supporter</h3><span class="m">$25<small style="font-size:15px;font-weight:500;color:var(--mute)"> / month</small></span><p>Your name in the README of every IndiMQ repository.</p></div>
+    <div class="bc"><h3>Bronze</h3><span class="m">$100<small style="font-size:15px;font-weight:500;color:var(--mute)"> / month</small></span><p>A small logo in the README and on this website.</p></div>
+    <div class="bc"><h3>Silver</h3><span class="m">$500<small style="font-size:15px;font-weight:500;color:var(--mute)"> / month</small></span><p>A large logo, and a voice in setting roadmap priorities.</p></div>
+    <div class="bc"><h3>Gold</h3><span class="m">$2,000<small style="font-size:15px;font-weight:500;color:var(--mute)"> / month</small></span><p>The top logo position and a monthly call with the maintainers.</p></div>
+    <div class="bc"><h3>Paid support</h3><span class="m">Contract</span><p>SLAs, long-term-support releases, help with deployment and custom features, for plants and products that depend on IndiMQ.</p><a class="arrow" href="mailto:hello@kovaiedge.io">hello@kovaiedge.io</a></div>
+  </div>
+  <div class="ctas" style="margin-top:24px"><a class="btn pri" href="https://github.com/sponsors/kovaiedge">Sponsor on GitHub</a><a class="btn" href="https://opencollective.com/indimq">Open Collective</a><a class="btn" href="mailto:sponsors@kovaiedge.io">sponsors@kovaiedge.io</a></div>
+  <p class="nums-note" style="margin-top:14px">Sponsors: be the first. Your logo appears here once you join.</p>
+</div></section>
+
+<section class="sec soft" id="faq"><div class="wrap">
+  <div class="head c"><span class="eyebrow">FAQ</span><h2>Questions engineers ask first</h2></div>
+  <div class="faq">
+    <details><summary>What is IndiMQ?</summary><div class="a"><p>An MQTT broker: devices and applications publish messages to topics and IndiMQ delivers them to the clients subscribed to those topics. It is written in Rust and ships as one program, <code>indimqd</code>, or as a library you can embed.</p></div></details>
+    <details><summary>How is it different from Mosquitto or EMQX?</summary><div class="a"><p>Mosquitto is a small, widely used broker in C; clustering, a rule engine and a dashboard are not part of the open-source project. EMQX is an Erlang/OTP platform built for very large clusters and many integrations.</p><p>IndiMQ sits between them: one small binary with no runtime to install, with clustering, persistence, SQL rules, Sparkplug B and a dashboard built in. It aims at plants, gateways and medium-sized deployments rather than hundreds of millions of connections.</p></div></details>
+    <details><summary>Which MQTT versions and transports are supported?</summary><div class="a"><p>MQTT 3.1, 3.1.1 and 5.0 over TCP, TLS, mutual TLS, WebSocket, secure WebSocket, QUIC and Unix sockets, plus an MQTT-SN gateway over UDP. Clients of different versions share the same topics. Spec coverage is listed in CONFORMANCE.md.</p></div></details>
+    <details><summary>What happens to messages if the broker crashes?</summary><div class="a"><p>With persistence on (the default), retained messages, persistent sessions, offline queues and delayed messages are stored in an embedded database with group commit. In the crash test the broker was killed with SIGKILL; at most the last 20 ms of changes can be lost.</p></div></details>
+    <details><summary>Can it run as a cluster?</summary><div class="a"><p>Yes. Nodes form a full mesh over mutual TLS, forward a message only to nodes with a matching subscriber, and share retained messages. Peers can be added from the config file or the dashboard.</p></div></details>
+    <details><summary>How do I secure it?</summary><div class="a"><p>The defaults listen on localhost only. Add TLS or mutual TLS listeners, users with SCRAM-SHA-256 password hashes, and ACL rules per listener using %c (client id) and %u (username). Flapping detection, failed-login bans and slow-subscriber protection can each be switched on in the dashboard.</p></div></details>
+    <details><summary>Is the encryption quantum-safe?</summary><div class="a"><p>It can be. Set <code>[tls] key_exchange = "hybrid"</code> and TLS, QUIC, cluster links and the dashboard agree their keys with X25519MLKEM768, the post-quantum ML-KEM-768 combined with X25519, as browsers, OpenSSL 3.5 and Go 1.24 do. Traffic recorded today then stays private even against a future quantum computer, and clients without ML-KEM still connect. <code>pq_only</code> accepts only ML-KEM clients.</p><p>Certificates keep their RSA or ECDSA signatures for now, because MQTT client libraries do not yet support ML-DSA certificates.</p></div></details>
+    <details><summary>Is there a client library?</summary><div class="a"><p>Yes, for Rust, Python, C and C++. All four work with IndiMQ or any other MQTT 3.1.1/5 broker. They reconnect on their own, subscribe again, and resend unacknowledged messages. They keep messages published while offline in a queue, and support MQTT 5 request/response and post-quantum TLS. Each one includes a Sparkplug B edge node and an MQTT-SN client.</p><p>The Rust crate is part of this repository. Python (pure asyncio, no dependencies), C and C++ each have a repository of their own. The C library is C11 with a small platform layer, so it also runs on Zephyr, FreeRTOS or bare metal; its core is 22 KB of code.</p></div></details>
+    <details><summary>How small is it? Does it run on microcontrollers?</summary><div class="a"><p>The core broker (plain-TCP MQTT 5 with sessions, QoS 0 to 2 and retained messages) builds to 0.83 MB. It uses 2.7 MB of RAM when idle, plus about 7 KB per client. The full <code>indimqd</code> is 8 MB with the size-optimised profile; built with only the features you need (<code>--no-default-features --features tls,persist,api</code>) it is 2.3 to 4.6 MB. That fits a Raspberry Pi Zero or an embedded Linux module.</p><p>It does not run on Zephyr or other microcontroller RTOSes, because it needs an operating system with threads and sockets. Microcontrollers connect as clients instead: with the C library (MQTT 5 on Zephyr, FreeRTOS or bare metal, 22 KB of code), or through the MQTT-SN gateway. A separate micro-broker for controllers is on the roadmap. Measurements are in docs/footprint.md.</p></div></details>
+    <details><summary>Does it work with AI agents?</summary><div class="a"><p>Yes. The built-in MCP server lets an assistant read stats, clients and live message samples. Publishing is off unless you allow specific topics.</p></div></details>
+    <details><summary>What does it cost, and is it ready for production?</summary><div class="a"><p>It is free and open source under MIT or Apache-2.0. The current release is 0.1: the test suite, crash tests and benchmarks run in CI, but the project is young, so test it against your workload and read the changelog before upgrading.</p></div></details>
+  </div>
+</div></section>
+
+<section class="cta"><div class="wrap"><div class="ctab">
+  <div><h2>Run your first IndiMQ broker today</h2><p>Install in a minute, or explore the dashboard with sample data first.</p></div>
+  <div class="ctas" style="margin:0"><a class="btn pri" href="#deploy">Get started</a><a class="btn" href="demo/index.html">Try the demo</a></div>
+</div></div></section>
+
+<!-- site:footer -->
+<footer><div class="wrap">
+  <div class="fg">
+    <div class="about"><a class="logo" href="index.html" style="color:#fff"><svg class="mk dk" width="38" height="28" viewBox="596 540 856 634" aria-hidden="true"><g fill="none" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><path d="M617 857 H790 C830 857 852 843 880 818 C910 785 950 726 1024 726 M790 857 C830 857 852 871 880 896 C910 929 950 988 1024 988" stroke="#0e1e3f" class="n"/><path d="M1023 726 A131 131 0 0 1 1108.2 756.6 M1023 988 A131 131 0 0 0 1108.2 957.4" stroke="#0e1e3f" stroke-linecap="butt" class="n"/><path d="M1056.2 832.4 L1178.3 739.1 M1056.2 881.6 L1178.3 974.9" stroke="#0e1e3f" stroke-linecap="butt" class="n"/><path d="M757 726 H790 C850 726 880 705 910 685 L991.3 625.4 M670 792 H770 C825 792 865 765 905 700" stroke="#fe9834"/><path d="M 757 988 H 790 C 850 988 880 1009 910 1029 L 991.3 1088.6 M 670 922 H 770 C 825 922 865 949 905 1014" stroke="#1b880e"/><path d="M1144.6 805.8 A131 131 0 0 1 1144.6 908.2 M1155 857 H1349.5" stroke="#1b880e" stroke-linecap="butt"/><circle cx="1024" cy="857" r="40.5" stroke="#0e1e3f" class="n"/><circle cx="1210.5" cy="714.5" r="40.5" stroke="#0e1e3f" class="n"/><circle cx="1210.5" cy="999.5" r="40.5" stroke="#0e1e3f" class="n"/><circle cx="1024" cy="601.5" r="40.5" stroke="#fe9834"/><circle cx="1024" cy="1112.5" r="40.5" stroke="#1b880e"/><circle cx="1390" cy="857" r="40.5" stroke="#1b880e"/></g><circle cx="705" cy="726" r="14" fill="#fe9834"/><circle cx="705" cy="988" r="14" fill="#1b880e"/></svg><span>Indi<b>MQ</b></span></a><p>A lightweight, high-throughput MQTT broker in Rust. MIT or Apache-2.0.</p><a class="btn sm" style="display:inline-flex;background:transparent;color:#fff;border-color:#ffffff55" href="https://github.com/kovaiedge/IndiMQ">Star on GitHub</a></div>
+    <div><h4>Product</h4><a href="index.html#capabilities">Capabilities</a><a href="index.html#dashboard">Dashboard</a><a href="index.html#benchmarks">Benchmarks</a><a href="index.html#deploy">Deploy</a><a href="demo/index.html">Live demo</a></div>
+    <div><h4>Use cases</h4><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples/06-edge-to-cloud">Edge to cloud</a><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples/08-sparkplug-uns">Sparkplug and UNS</a><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples/09-mqtt-sn">Battery sensors</a><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples/11-quic">Vehicles and phones</a><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples/12-dashboard-mcp">AI operations</a></div>
+    <div><h4>Docs</h4><a href="https://github.com/kovaiedge/IndiMQ#readme">README</a><a href="configuration.html">Configuration reference</a><a href="api/index.html">REST API</a><a href="https://github.com/kovaiedge/IndiMQ/blob/main/docs/client.md">Client library</a><a href="https://github.com/kovaiedge/IndiMQ/tree/main/examples">Examples</a><a href="https://github.com/kovaiedge/IndiMQ/blob/main/CHANGELOG.md">Changelog</a></div>
+    <div><h4>Community</h4><a href="https://github.com/kovaiedge/IndiMQ/discussions">Discussions</a><a href="https://discord.gg/EHHBqJJtPa">Discord</a><a href="https://github.com/kovaiedge/IndiMQ/issues">Issues</a><a href="https://github.com/kovaiedge/IndiMQ/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/kovaiedge/IndiMQ/blob/main/CODE_OF_CONDUCT.md">Code of conduct</a><a href="index.html#sponsor">Sponsor</a><a href="mailto:security@kovaiedge.io">Report a vulnerability</a></div>
+  </div>
+  <div class="fb"><span>IndiMQ · MIT or Apache-2.0 · Built with Rust</span><span><a href="https://github.com/kovaiedge/IndiMQ/blob/main/LICENSE-MIT">License</a> · <a href="https://github.com/kovaiedge/IndiMQ/blob/main/SECURITY.md">Security</a> · <a href="index.html">Back to top ↑</a></span></div>
+</div></footer>
+<!-- /site:footer -->
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- copy buttons */
+$$('[data-copy]').forEach(b => b.onclick = async () => { const t = $(b.dataset.copy).textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); });
+
+/* ---- hero quick install */
+const quick = {Docker: 'docker run -d -p 1883:1883 -p 8083:8083 -v indimq-data:/var/lib/indimq ghcr.io/kovaiedge/indimq:latest', 'Static binary': 'curl -fsSL https://github.com/kovaiedge/IndiMQ/releases/latest/download/indimq-v0.1.0-x86_64-unknown-linux-musl.tar.gz | tar xz && ./indimq-v0.1.0-x86_64-unknown-linux-musl/indimqd', Source: 'git clone https://github.com/kovaiedge/IndiMQ && cd IndiMQ && cargo run --release -p indimqd'};
+const qk = Object.keys(quick);
+$('#itabs').innerHTML = qk.map((k, i) => `<button type="button" role="tab" aria-selected="${!i}">${k}</button>`).join('');
+const qpick = i => { $$('#itabs button').forEach((b, j) => b.setAttribute('aria-selected', String(i === j))); $('#icmd').textContent = quick[qk[i]]; };
+$$('#itabs button').forEach((b, i) => b.onclick = () => qpick(i)); qpick(0);
+
+/* ---- hero scene: publishers on the left, subscribers on the right; each message travels into
+   IndiMQ and out to every node subscribed to its topic. */
+const SC = $('#scene'), NS = 'http://www.w3.org/2000/svg';
+const ICON = {
+  temp: '<path d="M-2-9v11a5 5 0 1 0 4 0V-9a2 2 0 0 0-4 0z"/><path d="M0 0v4"/>',
+  plc: '<rect x="-9" y="-8" width="18" height="16" rx="2"/><path d="M-5-3h4M-5 1h4M3-3v6"/>',
+  car: '<path d="M-10 4V0l3-5h12l4 5v4z"/><circle cx="-5" cy="5" r="2"/><circle cx="5" cy="5" r="2"/>',
+  bat: '<rect x="-5" y="-8" width="10" height="17" rx="2"/><path d="M-2-11h4M-2 4h4"/>',
+  chart: '<path d="M-9 8h18M-6 6V0M-1 6v-9M4 6v-5"/>',
+  cloud: '<path d="M-8 6h15a5 5 0 0 0 0-10 7 7 0 0 0-13-1 5 5 0 0 0-2 11z"/>',
+  db: '<ellipse cx="0" cy="-6" rx="8" ry="3"/><path d="M-8-6v12c0 2 4 3 8 3s8-1 8-3V-6M-8 0c0 2 4 3 8 3s8-1 8-3"/>',
+  ai: '<path d="M0-9l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+};
+const PUB = [['Sensors', 'MQTT 5', 'temp', 'var(--green)', 80], ['PLCs', 'Sparkplug B', 'plc', 'var(--indigo)', 180], ['Vehicles', 'QUIC', 'car', 'var(--amber)', 280], ['Battery motes', 'MQTT-SN', 'bat', 'var(--coral)', 380]];
+const SUB = [['Dashboards', 'WebSocket', 'chart', 'var(--green)', 80], ['Cloud', 'bridge', 'cloud', 'var(--indigo)', 180], ['Historian', 'rule → webhook', 'db', 'var(--amber)', 280], ['AI agents', 'MCP', 'ai', 'var(--coral)', 380]];
+// topic, publisher index, subscriber indexes
+const FLOWS = [['plant/line1/temp', 0, [0, 2]], ['spBv1.0/plant/DDATA/edge-07', 1, [0, 1, 2]], ['fleet/van-12/gps', 2, [1, 3]], ['sensors/boiler-019/battery', 3, [0, 3]], ['plant/line2/power', 0, [1, 2]], ['alerts/chiller/line1', 1, [0, 3]]];
+const inPath = y => `M96 ${y}C170 ${y} 170 230 205 230`, outPath = y => `M355 230C390 230 390 ${y} 464 ${y}`;
+const node = ([t, sub, ic, c, y], x, side) => `<g class="nd" id="n${side}${y}" style="--c:${c}"><circle class="bg" cx="${x}" cy="${y}" r="24" fill="var(--card)" stroke="${c}" stroke-width="2.5"/><g transform="translate(${x} ${y})" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</g>
+  <text class="nm" x="${x}" y="${y + 40}" text-anchor="middle">${t}</text><text class="sb" x="${x}" y="${y + 55}" text-anchor="middle">${sub}</text></g>`;
+SC.innerHTML = `<text class="lb" x="70" y="26" text-anchor="middle">PUBLISH</text><text class="lb" x="490" y="26" text-anchor="middle">SUBSCRIBE</text>
+  ${PUB.map(p => `<path d="${inPath(p[4])}" fill="none" stroke="${p[3]}" stroke-opacity=".3" stroke-width="2.5"/>`).join('')}
+  ${SUB.map(p => `<path d="${outPath(p[4])}" fill="none" stroke="${p[3]}" stroke-opacity=".3" stroke-width="2.5"/>`).join('')}
+  <circle class="ring" cx="280" cy="230" r="104" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 9"/>
+  <rect class="halo" x="205" y="182" width="150" height="96" rx="24" fill="none" stroke="var(--indigo)" stroke-width="2"/>
+  <rect x="205" y="182" width="150" height="96" rx="24" fill="#0e1e3f"/>
+  <text x="280" y="226" text-anchor="middle" style="font:800 27px Figtree,sans-serif;fill:#fff">Indi<tspan style="fill:#fe9834">MQ</tspan></text>
+  <text x="280" y="250" text-anchor="middle" style="font:12px Figtree,sans-serif;fill:#c7c9ff">route · store · secure</text>
+  <g id="chips"></g>
+  ${PUB.map(p => node(p, 70, 'p')).join('')}${SUB.map(p => node(p, 490, 's')).join('')}<g id="pk"></g>`;
+let routed = 0; const spEl = $('#sp'), pk = $('#pk'), chips = $('#chips');
+const flash = id => { const n = document.getElementById(id); if (!n) return; n.classList.add('hit'); setTimeout(() => n.classList.remove('hit'), 380); };
+// move a dot along a path with the Web Animations API, then call done
+const travel = (d, color, ms, done) => {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); const len = p.getTotalLength();
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 5.5); dot.setAttribute('fill', '#fff'); dot.setAttribute('stroke', color); dot.setAttribute('stroke-width', 3); pk.appendChild(dot);
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, pt = p.getPointAtLength(e * len);
+    dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); if (k < 1) requestAnimationFrame(step); else { dot.remove(); done && done(); } };
+  requestAnimationFrame(step);
+};
+const chip = text => { // topic label that rises above the broker while a message is routed
+  const g = document.createElementNS(NS, 'g'), w = text.length * 7 + 18; g.setAttribute('class', 'chip');
+  g.innerHTML = `<rect x="${280 - w / 2}" y="140" width="${w}" height="24" rx="12" fill="var(--card)" stroke="var(--line)"/><text class="tp" x="280" y="156" text-anchor="middle">${text}</text>`;
+  chips.appendChild(g);
+  g.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'translateY(0)', offset: .2}, {opacity: 1, offset: .75}, {opacity: 0, transform: 'translateY(-14px)'}], {duration: 1700, easing: 'ease-out'}).onfinish = () => g.remove();
+};
+let fi = 0;
+const send = () => {
+  if (document.hidden) return;
+  const [topic, from, to] = FLOWS[fi++ % FLOWS.length], P = PUB[from];
+  flash('np' + P[4]);
+  travel(inPath(P[4]), P[3], 900, () => { chip(topic); to.forEach((j, k) => setTimeout(() => travel(outPath(SUB[j][4]), SUB[j][3], 900, () => { flash('ns' + SUB[j][4]); routed++; spEl.textContent = routed.toLocaleString('en'); }), k * 90)); });
+};
+if (reduce) { spEl.textContent = '1,000,000+'; } else { send(); setInterval(send, 1100); }
+
+/* ---- capabilities: numbered tabs drive the visual on the right; they also advance on their own until touched */
+const caps = $$('.cap'); let auto = !reduce, ci = 0;
+const cpick = (i, focus) => { ci = i; caps.forEach((c, j) => { c.setAttribute('aria-selected', String(i === j)); c.tabIndex = i === j ? 0 : -1; $('#v' + (j + 1)).classList.toggle('on', i === j); }); if (focus) caps[i].focus(); };
+caps.forEach((c, i) => { c.onclick = () => { auto = false; cpick(i); }; c.onkeydown = e => { if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); auto = false; cpick((i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 3)) % 4, true); } }; });
+cpick(0);
+const capsIO = new IntersectionObserver(es => es.forEach(e => e.target.dataset.vis = e.isIntersecting ? '1' : ''), {threshold: .4}); capsIO.observe($('#capabilities'));
+setInterval(() => { if (auto && $('#capabilities').dataset.vis && !document.hidden) cpick((ci + 1) % 4); }, 6000);
+$('#capl').addEventListener('mouseenter', () => { auto = false; });
+
+/* ---- dashboard preview */
+let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+const series = (n, b, a) => Array.from({length: n}, (_, i) => b + a * Math.sin(i / 3) + a * .6 * r());
+const sp = (v, c) => { const mx = Math.max(...v), mn = Math.min(...v); return `<svg viewBox="0 0 100 16" preserveAspectRatio="none"><polyline points="${v.map((y, i) => `${(i / (v.length - 1) * 100).toFixed(1)},${(15 - (y - mn) / (mx - mn || 1) * 13).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`; };
+$('#shotk').innerHTML = [['Connections', '1,254', '#4b4fd8', 1], ['Subscriptions', '4,120', '#0e9f9a', .2], ['In / s', '39.3k', '#4b4fd8', 1], ['Out / s', '63.7k', '#0e9f9a', 1], ['Dropped / s', '2', '#ef5a3c', .6]].map(([l, v, c, a]) => `<div>${l}<b${l.startsWith('Dropped') ? ' style="color:#d63b22"' : ''}>${v}</b>${sp(series(24, 10, a), c)}</div>`).join('');
+const pl = (v, c) => `<polyline points="${v.map((y, i) => `${(i / (v.length - 1) * 200).toFixed(1)},${(64 - y).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+$('#shotc').innerHTML = pl(series(48, 46, 5), '#0e9f9a') + pl(series(48, 26, 4), '#4b4fd8');
+
+/* ---- deployment options */
+const deps = [
+  {k: 'Linux packages', d: 'Debian, Ubuntu, RHEL, Fedora with systemd', i: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>', t: 'bash',
+    c: `<span class="c"># Debian / Ubuntu</span>\nsudo install -d -m 0755 /etc/apt/keyrings\ncurl -fsSL https://kovaiedge.github.io/IndiMQ/apt/indimq.gpg | sudo tee /etc/apt/keyrings/indimq.gpg >/dev/null\necho "deb [signed-by=/etc/apt/keyrings/indimq.gpg] https://kovaiedge.github.io/IndiMQ/apt stable main" \\\n  | sudo tee /etc/apt/sources.list.d/indimq.list\nsudo apt update && sudo apt install indimq && sudo systemctl start indimq\n\n<span class="c"># RHEL / Fedora</span>\nsudo curl -fsSL -o /etc/yum.repos.d/indimq.repo https://kovaiedge.github.io/IndiMQ/rpm/indimq.repo\nsudo dnf install indimq && sudo systemctl enable --now indimq`},
+  {k: 'Docker & Kubernetes', d: 'Multi-arch image for amd64 and arm64; INDIMQ__* environment overrides', i: '<path d="M3 13h18c0 4-3 7-9 7s-9-3-9-7z"/><path d="M6 13V9h3v4M9 13V9h3v4M12 13V9h3v4M9 9V6h3v3"/>', t: 'docker',
+    c: `<span class="c"># data and config survive container restarts</span>\ndocker run -d --name indimq -p 1883:1883 -p 8083:8083 \\\n  -v indimq-data:/var/lib/indimq ghcr.io/kovaiedge/indimq:latest\n\n<span class="c"># own config: add -v ./indimq.toml:/etc/indimq/indimq.toml:ro</span>`},
+  {k: 'Command-line client', d: 'indimq pub, sub and req, with mosquitto-style options', i: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>', t: 'bash',
+    c: `<span class="c"># ships with the packages and the image</span>\nindimq sub -t 'plant/#' -v\nindimq pub -t plant/line1/temp -m 21.5 -q 1 -r\nindimq sub -t 'plant/#' --json | jq .\nindimq req -t svc/time -m now`},
+  {k: 'Edge gateways', d: 'Static binaries for x86-64 and aarch64', i: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h3"/>', t: 'bash',
+    c: `<span class="c"># one static binary, no runtime needed</span>\ncurl -fsSLO https://github.com/kovaiedge/IndiMQ/releases/latest/download/indimq-v0.1.0-aarch64-unknown-linux-musl.tar.gz\ntar xzf indimq-v0.1.0-aarch64-unknown-linux-musl.tar.gz && cd indimq-v0.1.0-aarch64-unknown-linux-musl\ncp indimq.example.toml indimq.toml   <span class="c"># edit listeners and users</span>\n./indimqd -c indimq.toml --check && ./indimqd -c indimq.toml`},
+  {k: 'Rust library', d: 'Embed the broker in your own program', i: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>', t: 'rust',
+    c: `<span class="c"># Cargo.toml: indimq = "0.1"</span>\nlet running = indimq::Broker::builder().build().start().await?;\nlet mut app = running.handle.local_client("my-app");\napp.subscribe("sensors/#", indimq::QoS::AtLeastOnce);`},
+];
+$('#dep').innerHTML = deps.map((x, i) => `<button class="dp" type="button" role="tab" aria-selected="${!i}"><span class="ic"><svg viewBox="0 0 24 24">${x.i}</svg></span><b>${x.k}</b><span>${x.d}</span></button>`).join('');
+const dpick = i => { $$('.dp').forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; }); $('#cmd').innerHTML = deps[i].c; $('#termt').textContent = deps[i].k + ' · ' + deps[i].t; };
+$$('.dp').forEach((b, i) => { b.onclick = () => dpick(i); b.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const nx = (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4; dpick(nx); $$('.dp')[nx].focus(); } }; });
+dpick(0);
+
+/* ---- use cases with a category filter */
+const R = 'https://github.com/kovaiedge/IndiMQ/tree/main/examples/';
+const uses = [
+  {a: 'edge', c: 'Manufacturing', t: 'Factory edge to cloud', p: 'Devices publish locally; a store-and-forward bridge sends selected topics upstream and rides out uplink outages.', e: '06-edge-to-cloud', col: '#2f33c8'},
+  {a: 'uns', c: 'Manufacturing', t: 'Sparkplug B and a Unified Namespace', p: 'Decode edge node data, track births and deaths, and publish readable metrics for historians and dashboards.', e: '08-sparkplug-uns', col: '#1b880e'},
+  {a: 'sn', c: 'Energy', t: 'Battery sensors over UDP', p: 'The MQTT-SN gateway serves sleeping devices, predefined topic ids and QoS -1 publishes from constrained networks.', e: '09-mqtt-sn', col: '#ef5a3c'},
+  {a: 'lb', c: 'Operations', t: 'Clustered behind a load balancer', p: 'Mesh nodes with mutual TLS, put HAProxy or an NLB in front, keep real client IPs with the PROXY protocol.', e: '05-cluster', col: '#fe9834'},
+  {a: 'quic', c: 'Mobility', t: 'Vehicles and phones', p: 'MQTT over QUIC reconnects quickly on changing networks, alongside TCP clients on the same topics.', e: '11-quic', col: '#2f33c8'},
+  {a: 'ai', c: 'Operations', t: 'Operations with AI agents', p: 'Give an assistant read access to stats, clients and live samples through MCP, with publishing limited to topics you choose.', e: '12-dashboard-mcp', col: '#1b880e'},
+];
+/* use-case illustrations: one small line drawing per scenario, in the card's accent colour */
+const ART = {
+  edge: c => `<g fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 104V62l26 14V62l26 14V62l26 14v28z" fill="${c}" fill-opacity=".12"/><path d="M52 104V92h12v12M84 104V92h12v12"/><path d="M110 62V36h8v34"/>
+    <rect x="176" y="50" width="48" height="40" rx="10" fill="#0e1e3f" stroke="${c}" stroke-width="2"/><circle cx="200" cy="70" r="8" stroke="#fff"/>
+    <path d="M126 82h44M232 70h40" stroke-dasharray="2 9"/><path d="M162 76l8 6-8 6M264 64l8 6-8 6"/>
+    <path d="M300 92h70a18 18 0 0 0 0-36 26 26 0 0 0-50-6 20 20 0 0 0-20 42z" fill="${c}" fill-opacity=".12"/>
+    <g transform="translate(178 104)"><rect width="10" height="7" rx="1.5"/><rect x="14" width="10" height="7" rx="1.5"/><rect x="28" width="10" height="7" rx="1.5"/></g></g>
+    <text x="200" y="126" text-anchor="middle" class="al">buffers while the uplink is down</text>`,
+  uns: c => `<g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round">
+    <path d="M200 30v18M200 48H110v16M200 48h90v16M110 64H70v16M110 64h40v16M290 64h-30v16M290 64h40v16"/></g>
+    ${[[200, 22, 'enterprise'], [110, 58, 'site A'], [290, 58, 'site B'], [70, 92, 'line 1'], [150, 92, 'line 2'], [260, 92, 'line 3'], [330, 92, 'line 4']].map(([x, y, t], i) => `<rect x="${x - 36}" y="${y - 12}" width="72" height="22" rx="7" fill="${i ? 'var(--card)' : c}" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" class="al" style="fill:${i ? 'var(--ink)' : '#fff'}">${t}</text>`).join('')}
+    <text x="200" y="126" text-anchor="middle" class="al">enterprise / site / area / line / cell</text>`,
+  sn: c => `<g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    ${[[60, 40], [56, 92], [118, 66]].map(([x, y]) => `<rect x="${x - 13}" y="${y - 20}" width="26" height="40" rx="5" fill="${c}" fill-opacity=".12"/><path d="M${x - 5} ${y - 24}h10"/><path d="M${x - 7} ${y + 12}h14" stroke-width="5" stroke-opacity=".6"/><path d="M${x + 20} ${y - 10}a14 14 0 0 1 0 20M${x + 27} ${y - 16}a22 22 0 0 1 0 32" stroke-opacity=".55"/>`).join('')}
+    <path d="M170 66h60" stroke-dasharray="2 9"/><path d="M222 60l8 6-8 6"/>
+    <rect x="244" y="44" width="56" height="44" rx="10" fill="#0e1e3f" stroke="${c}" stroke-width="2"/><path d="M262 66h20M272 56v20" stroke="#fff"/>
+    <path d="M300 66h40" stroke-dasharray="2 9"/><circle cx="352" cy="66" r="10" fill="${c}" fill-opacity=".12"/></g>
+    <text x="272" y="108" text-anchor="middle" class="al">MQTT-SN gateway (UDP)</text><text x="88" y="126" text-anchor="middle" class="al">sleeping sensors</text>`,
+  lb: c => `<g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    ${[30, 66, 102].map(y => `<rect x="30" y="${y - 10}" width="26" height="20" rx="5" fill="${c}" fill-opacity=".12"/><path d="M56 ${y}C90 ${y} 100 66 128 66"/>`).join('')}
+    <path d="M150 44l22 22-22 22-22-22z" fill="${c}" fill-opacity=".18"/>
+    <path d="M172 66C200 66 210 30 236 30M172 66h64M172 66C200 66 210 102 236 102"/>
+    <path d="M300 30C330 30 330 66 300 66M300 66C330 66 330 102 300 102M300 30C356 30 356 102 300 102" stroke-opacity=".55" stroke-dasharray="4 5"/></g>
+    ${[30, 66, 102].map((y, i) => `<rect x="238" y="${y - 13}" width="60" height="26" rx="8" fill="#0e1e3f" stroke="${c}" stroke-width="2"/><text x="268" y="${y + 4}" text-anchor="middle" class="al" style="fill:#fff">node ${'abc'[i]}</text>`).join('')}
+    <text x="130" y="126" text-anchor="middle" class="al">load balancer, real client IPs</text><text x="320" y="126" text-anchor="middle" class="al">mutual-TLS mesh</text>`,
+  quic: c => `<g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 92V76l14-20h56l18 20h14v16z" fill="${c}" fill-opacity=".12"/><circle cx="58" cy="94" r="9" fill="var(--card)"/><circle cx="112" cy="94" r="9" fill="var(--card)"/><path d="M52 58l-8 16h66l-12-16z"/>
+    <rect x="160" y="34" width="34" height="62" rx="7" fill="${c}" fill-opacity=".12"/><path d="M172 86h10"/>
+    <path d="M214 50a22 22 0 0 1 0 32M226 40a36 36 0 0 1 0 52" stroke-opacity=".55"/>
+    <path d="M262 36l-12 30h14l-10 30 26-38h-14l10-22z" fill="${c}" fill-opacity=".25"/>
+    <rect x="306" y="44" width="56" height="44" rx="10" fill="#0e1e3f" stroke="${c}" stroke-width="2"/><circle cx="334" cy="66" r="8" stroke="#fff"/></g>
+    <text x="200" y="126" text-anchor="middle" class="al">fast reconnects on changing networks</text>`,
+  ai: c => `<g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 34h96a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10H78l-18 14V88H46a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10z" fill="${c}" fill-opacity=".12"/>
+    <path d="M56 54h62M56 68h40"/><path d="M152 62h50" stroke-dasharray="2 9"/><path d="M194 56l8 6-8 6"/>
+    <rect x="214" y="40" width="52" height="44" rx="10" fill="#0e1e3f" stroke="${c}" stroke-width="2"/><circle cx="240" cy="62" r="8" stroke="#fff"/>
+    <rect x="290" y="30" width="80" height="66" rx="10" fill="var(--card)"/><path d="M304 82V70M318 82V58M332 82V64M346 82V48M360 82V56" stroke-width="5"/></g>
+    <text x="96" y="120" text-anchor="middle" class="al">“Which line is dropping data?”</text><text x="300" y="120" text-anchor="middle" class="al">read-only by default</text>`,
+};
+const art = (col, k) => `<rect width="400" height="132" fill="${col}" fill-opacity=".09"/>` + ART[k](col);
+const cats = ['All', ...new Set(uses.map(u => u.c))];
+$('#filt').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${!i}">${c}</button>`).join('');
+const ufilter = c => { $$('#filt button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === c))); $('#usel').innerHTML = uses.map((u, k) => [u, k]).filter(([u]) => c === 'All' || u.c === c).map(([u, k]) => `<a class="use" href="${R + u.e}"><div class="art"><svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art(u.col, u.a)}</svg></div><div class="bd"><span class="tag">${u.c}</span><h3>${u.t}</h3><p>${u.p}</p><code>examples/${u.e}</code></div></a>`).join(''); };
+$$('#filt button').forEach(b => b.onclick = () => ufilter(b.textContent)); ufilter('All');
+}
+</script>
+<script>/* site:js */
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+/* ---- menus: dropdowns open on click (and hover on wide screens), close on outside click or Escape */
+const dds = $$('.dd');
+const closeAll = except => dds.forEach(d => { if (d !== except) { d.classList.remove('open'); d.firstElementChild.setAttribute('aria-expanded', 'false'); } });
+dds.forEach(d => {
+  const b = d.firstElementChild;
+  b.onclick = e => { e.stopPropagation(); const o = !d.classList.contains('open'); closeAll(d); d.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); };
+  let t; d.onmouseenter = () => { if (matchMedia('(hover:hover)').matches) { clearTimeout(t); closeAll(d); d.classList.add('open'); b.setAttribute('aria-expanded', 'true'); } };
+  d.onmouseleave = () => { if (matchMedia('(hover:hover)').matches) t = setTimeout(() => { d.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }, 160); };
+  d.querySelectorAll('.panel a').forEach(a => a.addEventListener('click', () => closeAll()));
+});
+addEventListener('click', () => closeAll());
+const mob = $('#mob'), bg = $('#burger');
+const setMob = o => { if (o) mob.style.top = $('.nav').getBoundingClientRect().bottom + 'px'; mob.classList.toggle('open', o); bg.setAttribute('aria-expanded', String(o)); bg.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); document.body.style.overflow = o ? 'hidden' : ''; };
+bg.onclick = e => { e.stopPropagation(); setMob(!mob.classList.contains('open')); };
+mob.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMob(false)));
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); setMob(false); } });
+// mark the current page in the menus
+const here = location.pathname.replace(/\/$/, '/index.html');
+$$('.panel a, .mob a, .menu > a').forEach(a => { const u = new URL(a.href, location.href); if (!u.hash && u.pathname === here) a.setAttribute('aria-current', 'page'); });
+}
+{const I={system:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'},T=['system','light','dark'];
+const cur=()=>{try{return localStorage.getItem('indimq.theme')||'system'}catch(e){return 'system'}};
+const set=t=>{if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('indimq.theme',t)}catch(e){}const b=document.getElementById('theme');b.innerHTML=I[t];b.title='Theme: '+t;b.setAttribute('aria-label','Theme: '+t)};
+set(cur());document.getElementById('theme').onclick=()=>set(T[(T.indexOf(cur())+1)%3]);}
+/* /site:js */</script>
+</body>

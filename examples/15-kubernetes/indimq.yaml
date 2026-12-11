@@ -1,0 +1,53 @@
+# kubectl create configmap indimq-config --from-file=indimq.toml
+# kubectl apply -f indimq.yaml
+apiVersion: v1
+kind: Service
+metadata: { name: indimq }
+spec:
+  selector: { app: indimq }
+  ports:
+    - { name: mqtt, port: 1883 }
+    - { name: dashboard, port: 18083 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: indimq-headless }
+spec:
+  clusterIP: None
+  selector: { app: indimq }
+  ports: [{ name: cluster, port: 7883 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: indimq }
+spec:
+  serviceName: indimq-headless
+  replicas: 1
+  selector: { matchLabels: { app: indimq } }
+  template:
+    metadata: { labels: { app: indimq } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, fsGroup: 65532 }
+      containers:
+        - name: indimq
+          image: ghcr.io/kovaiedge/indimq:latest
+          args: ["-c", "/etc/indimq/indimq.toml"]
+          ports:
+            - { containerPort: 1883, name: mqtt }
+            - { containerPort: 18083, name: dashboard }
+          readinessProbe: { tcpSocket: { port: 1883 }, periodSeconds: 5 }
+          livenessProbe: { tcpSocket: { port: 1883 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 250m, memory: 128Mi }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/indimq }
+            - { name: data, mountPath: /var/lib/indimq }
+      volumes:
+        - name: config
+          configMap: { name: indimq-config }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: { requests: { storage: 2Gi } }

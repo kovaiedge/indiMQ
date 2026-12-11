@@ -1,0 +1,15 @@
+# MQTT over QUIC alongside TCP.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "tcp"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[[listeners]]
+name = "mobile"
+type = "quic"                # UDP, TLS 1.3, ALPN "mqtt", one bidirectional stream per connection
+bind = "0.0.0.0:14567"
+cert = "certs/server.pem"
+key = "certs/server.key"

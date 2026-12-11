@@ -1,0 +1,12 @@
+# Broker behind HAProxy. Clients see one address; the broker sees real client IPs.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "via-lb"
+type = "tcp"
+bind = "0.0.0.0:1883"
+proxy_protocol = true        # only reachable through HAProxy, which sends PROXY v2
+
+[protection.auth_failures]   # bans use the client's real IP, not the proxy's
+max_failures = 5

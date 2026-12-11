@@ -1,0 +1,17 @@
+# Config mounted into the container.
+[broker]
+allow_anonymous = true
+
+[[listeners]]
+name = "mqtt"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[[listeners]]
+name = "ws"
+type = "ws"
+bind = "0.0.0.0:8083"
+path = "/mqtt"
+
+[persistence]
+path = "/var/lib/indimq/indimq.redb"

@@ -1,0 +1,30 @@
+# Edge broker in a plant: local devices connect here; selected topics are
+# forwarded to the cloud broker, buffered while the uplink is down.
+[broker]
+allow_anonymous = true
+workers = 2
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[persistence]
+path = "data/indimq.redb"
+
+[[connectors]]
+name = "cloud"
+type = "mqtt"
+address = "cloud-broker.example.com:1883"
+client_id = "edge-cbe-01"
+username = "edge-cbe-01"
+password = "cloud-password"
+protocol = 5                  # keep MQTT 5 properties end to end
+topic_prefix = "sites/cbe-01/" # plant/line1/temp -> sites/cbe-01/plant/line1/temp
+qos = 1
+buffer = 200000               # messages held while the cloud is unreachable
+
+[[rules]]
+name = "uplink"
+sql = 'SELECT * FROM "plant/#", "alarms/#"'
+actions = [{ type = "connector", name = "cloud" }]

@@ -1,0 +1,34 @@
+# Durable broker with client protection.
+[broker]
+allow_anonymous = true
+session_expiry_secs = 86400         # MQTT 3.x persistent sessions live a day offline
+max_queued = 50000                  # per-session offline queue
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[persistence]
+path = "data/indimq.redb"           # retained, sessions, offline queues, delayed messages
+flush_interval_ms = 20              # a crash loses at most this window
+fsync = true
+
+[protection]
+write_timeout_secs = 30             # client stopped reading its socket: disconnect
+
+[protection.flapping]
+window_secs = 60
+max_connects = 10                   # 11th connect in a minute: banned
+ban_secs = 300
+
+[protection.auth_failures]
+window_secs = 60
+max_failures = 5
+ban_secs = 900
+
+[protection.slow_subscriber]
+max_backlog = 2000
+ack_timeout_secs = 30
+grace_secs = 10
+action = "disconnect"               # warn | disconnect | ban

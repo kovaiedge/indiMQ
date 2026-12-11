@@ -1,0 +1,22 @@
+# MQTT-SN v1.2 gateway for constrained sensors (UDP).
+[broker]
+allow_anonymous = true      # MQTT-SN has no credentials; keep the gateway on a trusted network
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[mqttsn]
+bind = "0.0.0.0:1884"
+gateway_id = 1
+max_qos = 1
+retry_ms = 5000
+allow_qos_minus_one = true  # fire-and-forget publishes without CONNECT
+# advertise_addr = "255.255.255.255:1884"
+# advertise_secs = 900
+
+[mqttsn.predefined]         # ids flashed into devices: no REGISTER needed
+1 = "plant/field/soil-moisture"
+2 = "plant/field/battery"
+10 = "cmd/field/valve"

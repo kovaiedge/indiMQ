@@ -1,0 +1,50 @@
+# Users, ACLs and the $admin API. Change the passwords before real use.
+[broker]
+allow_anonymous = false
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[auth]
+acl_default = "deny"          # nothing is allowed unless a rule says so
+acl_file = "data/acl.toml"    # created on first change, hot-reloaded, SIGHUP reloads
+persist = true                # $admin API changes are written to acl_file
+enhanced_auth = true          # MQTT 5 clients may use SCRAM-SHA-256 instead of plain passwords
+
+[[auth.users]]
+username = "admin"
+password = "admin-change-me"  # hashed when acl_file is written; or use password_hash
+superuser = true              # bypasses ACLs, may use the $admin API
+
+[[auth.users]]
+username = "device"
+password = "device-change-me"
+
+[[auth.users]]
+username = "operator"
+# indimqd --password-hash 'operator-change-me'
+password = "operator-change-me"
+
+# First matching rule wins. %c = client id, %u = username.
+[[auth.acl]]
+id = "own-tree"
+permission = "allow"
+action = "all"
+topic = "devices/%c/#"        # each device only sees its own subtree
+username = "device"
+
+[[auth.acl]]
+id = "telemetry-up"
+permission = "allow"
+action = "publish"
+topic = "telemetry/%c/#"
+username = "device"
+
+[[auth.acl]]
+id = "operators-read"
+permission = "allow"
+action = "subscribe"
+topic = "telemetry/#"
+username = "operator"

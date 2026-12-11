@@ -1,0 +1,45 @@
+# Web dashboard over HTTPS and an MCP server for AI agents.
+[broker]
+allow_anonymous = true
+runtime_file = "data/runtime.json"   # listener/cluster edits made in the dashboard
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[auth]
+acl_default = "allow"         # enables the dashboard's Authentication and ACL pages
+
+[dashboard]
+bind = "0.0.0.0:18083"
+cert = "certs/server.pem"     # HTTPS
+key = "certs/server.key"
+session_minutes = 480
+metrics_path = "data/metrics.redb"   # 30 days of chart history
+
+[[dashboard.users]]
+username = "admin"
+# indimqd --password-hash 'admin-change-me'
+password = "admin-change-me"
+role = "admin"                # admin: everything; viewer: read-only
+
+[[dashboard.users]]
+username = "shift"
+password = "viewer-change-me"
+role = "viewer"
+
+[[dashboard.api_tokens]]      # for scripts: Authorization: Bearer <token>
+name = "grafana"
+token = "replace-with-a-long-random-api-token"
+role = "viewer"
+
+[mcp]
+bind = "127.0.0.1:8765"
+cert = "certs/server.pem"     # serve MCP over HTTPS
+key = "certs/server.key"
+token = "replace-with-a-long-random-mcp-token"
+read_allow = ["plant/#", "$SYS/#"]
+allow_publish = true
+publish_allow = ["cmd/test/#"]
+allow_admin = false

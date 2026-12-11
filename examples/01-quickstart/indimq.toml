@@ -1,0 +1,9 @@
+# Smallest useful broker: local clients only, no authentication.
+[broker]
+log = "info"
+allow_anonymous = true
+
+[[listeners]]
+name = "local"
+type = "tcp"
+bind = "127.0.0.1:1883"

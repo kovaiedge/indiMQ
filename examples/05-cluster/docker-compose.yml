@@ -1,0 +1,29 @@
+# Three-node IndiMQ cluster. Run ../gen-certs.sh certs first.
+services:
+  node-a: &node
+    image: ghcr.io/kovaiedge/indimq:latest
+    command: ["-c", "/etc/indimq/node.toml"]
+    working_dir: /etc/indimq
+    volumes:
+      - ./node-a.toml:/etc/indimq/node.toml:ro
+      - ./certs:/etc/indimq/certs:ro
+      - node-a:/etc/indimq/data
+    ports: ["1883:1883"]
+  node-b:
+    <<: *node
+    volumes:
+      - ./node-b.toml:/etc/indimq/node.toml:ro
+      - ./certs:/etc/indimq/certs:ro
+      - node-b:/etc/indimq/data
+    ports: ["1884:1883"]
+  node-c:
+    <<: *node
+    volumes:
+      - ./node-c.toml:/etc/indimq/node.toml:ro
+      - ./certs:/etc/indimq/certs:ro
+      - node-c:/etc/indimq/data
+    ports: ["1885:1883"]
+volumes:
+  node-a: {}
+  node-b: {}
+  node-c: {}

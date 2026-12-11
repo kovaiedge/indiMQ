@@ -1,0 +1,369 @@
+#:schema ./schemas/indimq.schema.json
+# Every key is documented in docs/configuration.md (and on the website); `indimqd -c <file> --check` validates.
+# IndiMQ example configuration.
+# Validate with:  indimqd -c indimq.example.toml --check
+
+[broker]
+workers = 0                  # 0 = one per core, 1 = single-threaded (small gateways)
+log = "info"                 # or RUST_LOG=indimq=debug; changeable in the dashboard (Logs)
+# log_file = "/var/log/indimq/indimq.log"  # also write logs to a file (stderr is always on)
+log_rotation = "daily"       # daily, hourly or never
+log_max_files = 7            # rotated files kept
+max_packet_size = 1048576
+max_inflight = 64            # unacked outbound QoS 1/2 per client (also capped by MQTT 5 Receive Maximum)
+receive_maximum = 1024       # inbound QoS 2 window advertised to MQTT 5 clients
+topic_alias_maximum = 64     # MQTT 5 inbound topic aliases (0 = off)
+max_queued = 10000           # per-session queue before new messages are dropped (EMQX: max mailbox / max_mqueue_len)
+max_queued_bytes = 0         # per-session queued payload bytes, 0 = no limit (EMQX: max heap size)
+queue_qos0 = false           # also queue QoS 0 for offline persistent sessions
+max_client_id_len = 65535    # at least 23
+max_qos = 2                  # highest QoS accepted and granted
+retain_available = true
+wildcard_subscription = true
+shared_subscription = true
+idle_timeout_secs = 10       # time to send CONNECT after TCP/TLS accept
+keep_alive_multiplier = 1.5  # disconnect after keepalive x this with no packet (timed per connection)
+max_retained_payload = 0     # bigger retained messages are delivered but not stored; 0 = no limit
+max_connections = 100000
+# runtime_file = "/var/lib/indimq/runtime.json"  # dashboard edits (MQTT settings, listeners, cluster, rules,
+                                                # logins, log filter); overrides the matching keys here
+                                                # (default: next to [persistence] path)
+allow_anonymous = false
+session_expiry_secs = 7200   # MQTT 3.x clean_session = false
+max_session_expiry_secs = 604800  # cap for MQTT 5 Session Expiry Interval
+max_keep_alive = 0           # 0 = accept any; otherwise MQTT 5 clients get Server Keep Alive
+sys_interval_secs = 10       # $SYS/broker/*; 0 disables
+rule_queue = 65536
+# Hardening limits (see SECURITY.md)
+max_topic_levels = 128
+max_retained = 1000000
+max_subscriptions_per_client = 10000
+max_sessions = 1000000
+allow_dollar_publish = false # clients may not publish to $SYS/$sparkplug/$events
+# MQTT 5 Response Information for clients that request it ({client_id}, {username})
+response_information = "responses/{client_id}"
+
+# ------------------------------------------------------------ encryption
+[tls]
+# How TLS and QUIC listeners, cluster links, the dashboard and the MCP server
+# agree on session keys:
+#   "classic"  X25519 / P-256 / P-384 (default)
+#   "hybrid"   post-quantum X25519MLKEM768 first, classic as a fallback, so
+#              every client still connects (recommended for new deployments)
+#   "pq_only"  ML-KEM clients only, TLS 1.3 only
+key_exchange = "classic"
+
+# ------------------------------------------------------------ listeners
+# Any number of listeners; `name` is visible to plugins (per-listener ACLs).
+
+[[listeners]]
+name = "plant"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[listeners.tcp]               # TCP socket options (tcp, tls, ws, wss); all optional
+nodelay = true                # no Nagle delay (default true)
+keepalive = true              # TCP keepalive finds dead peers (default true)
+keepalive_idle_secs = 60      # first probe after 60 s idle
+keepalive_interval_secs = 15
+keepalive_probes = 4          # dead peer dropped after about 2 minutes
+backlog = 4096                # pending connections during a reconnect storm (default 1024)
+# send_buffer = 262144        # SO_SNDBUF / SO_RCVBUF in bytes (default: OS auto-tuning)
+# recv_buffer = 262144
+# reuse_port = false          # SO_REUSEPORT (Unix)
+# linger_secs = 0             # SO_LINGER; 0 = reset on close, no TIME_WAIT
+# user_timeout_ms = 30000     # TCP_USER_TIMEOUT (Linux): drop if sent data is unacked this long
+
+[[listeners]]
+name = "plant-tls"
+type = "tls"
+bind = "0.0.0.0:8883"
+cert = "/etc/indimq/server.pem"
+key = "/etc/indimq/server.key"
+client_ca = "/etc/indimq/ca.pem"   # enables mutual TLS
+require_client_cert = true
+
+[[listeners]]
+name = "dashboards"
+type = "ws"                  # MQTT over WebSocket (browsers, MQTT.js)
+bind = "0.0.0.0:8083"
+path = "/mqtt"
+
+[[listeners]]
+name = "dashboards-tls"
+type = "wss"
+bind = "0.0.0.0:8084"
+path = "/mqtt"
+cert = "/etc/indimq/server.pem"
+key = "/etc/indimq/server.key"
+max_connections = 500
+
+[[listeners]]
+name = "behind-lb"
+type = "tcp"
+bind = "0.0.0.0:1885"
+proxy_protocol = true        # HAProxy / AWS NLB / nginx send PROXY v1 or v2: real client IPs for ACLs and bans
+
+[[listeners]]
+name = "local-apps"
+type = "unix"                # Unix domain socket for applications on this host
+socket = "/run/indimq/mqtt.sock"
+mode = 0o660
+
+[[listeners]]
+name = "mobile"
+type = "quic"                # MQTT over QUIC (UDP, TLS 1.3, ALPN "mqtt"): fast reconnects on lossy links
+bind = "0.0.0.0:14567"
+cert = "/etc/indimq/server.pem"
+key = "/etc/indimq/server.key"
+
+# -------------------------------------------------------- cluster linking
+# Full mesh: list every other node. Same secret everywhere.
+[cluster]
+node_name = "cbe-1"
+bind = "0.0.0.0:7883"
+peers = ["10.0.0.12:7883", "10.0.0.13:7883"]
+secret = "change-this-long-random-secret"
+buffer = 100000              # messages queued per peer while its link is down
+reconnect_secs = 2
+# Mutual TLS between nodes (same CA everywhere; node certs carry SAN server_name)
+cert = "/etc/indimq/cluster/node.pem"
+key = "/etc/indimq/cluster/node.key"
+ca = "/etc/indimq/cluster/ca.pem"
+server_name = "indimq-cluster"
+
+# -------------------------------------------------- auth + dynamic ACL
+[auth]
+acl_default = "deny"
+acl_file = "/etc/indimq/acl.toml"  # loaded if it exists, hot-reloaded, SIGHUP reloads
+persist = true                      # $admin API changes are written back to acl_file
+watch_secs = 5
+scram_iterations = 4096             # PBKDF2 cost for new credentials
+enhanced_auth = true                # offer MQTT 5 AUTH with SCRAM-SHA-256
+
+# Initial users/rules (used when acl_file does not exist yet).
+[[auth.users]]
+username = "admin"
+password = "change-me"       # stored hashed once persisted
+superuser = true
+
+[[auth.users]]
+username = "gateway"
+# indimqd --hash-password <salt> <password>
+password_sha256 = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"
+
+[[auth.acl]]
+id = "own-tree"
+permission = "allow"
+action = "all"
+topic = "plant/%c/#"         # %c = client id, %u = username
+
+[[auth.acl]]
+id = "sparkplug-edge"
+permission = "allow"
+action = "all"
+topic = "spBv1.0/#"
+listener = "plant-tls"       # only over mutual TLS
+
+[[auth.acl]]
+id = "dash-read"
+permission = "allow"
+action = "subscribe"
+topic = "uns/#"
+
+# -------------------------------------------------------------- sparkplug
+[sparkplug]
+state_prefix = "$sparkplug/state"   # retained node/device state
+events_topic = "$sparkplug/events"  # seq gaps, stale deaths, decode errors
+json_prefix = "spJSON"              # decoded mirror, aliases resolved
+metric_prefix = "uns"               # uns/<group>/<edge>[/<device>]/<metric>
+retain_metrics = true
+rebirth_on_error = true
+rebirth_interval_secs = 30
+validate_payloads = false
+
+# ------------------------------------------------------------------- mcp
+# Model Context Protocol server for AI agents (read-only unless enabled).
+[mcp]
+bind = "127.0.0.1:8765"
+token = "replace-with-a-long-random-token"
+read_allow = ["uns/#", "plant/#", "$sparkplug/#"]
+allow_publish = false
+publish_allow = []
+allow_admin = false
+# HTTPS for MCP (and optional client certificates on top of the token):
+# cert = "/etc/indimq/server.pem"
+# key = "/etc/indimq/server.key"
+# client_ca = "/etc/indimq/ca.pem"
+
+# -------------------------------------------------------------- dashboard
+# Web dashboard and REST API served by the broker (no external assets).
+[dashboard]
+bind = "127.0.0.1:18083"
+# cert = "/etc/indimq/server.pem"     # HTTPS (strongly recommended off localhost)
+# key = "/etc/indimq/server.key"
+session_minutes = 480
+# sample_secs = 10                   # chart resolution
+# metrics_days = 30                  # chart history (1 day per sample, 7 days per minute, then per 5 minutes)
+# metrics_path = "/var/lib/indimq/metrics.redb"   # default: next to [persistence] path
+
+[[dashboard.users]]
+username = "admin"
+# indimqd --password-hash '<password>'
+password_hash = "SCRAM-SHA-256$4096:670m+Yq9w56gGRLpa/44DQ==$KhXSpoKtf8Y5dR/nk1nJh5+SFxfYB6Y9MIjLApnzLbw=:3Dvm0REQuby7ADr5uO6mpK9L+Bt18p8pnUGJlMr4dXU="
+role = "admin"                       # or "viewer" (read-only)
+
+# [[dashboard.api_tokens]]           # scripts: Authorization: Bearer <token>
+# name = "grafana"
+# token_sha256 = "..."               # indimqd --new-token (or token = "<24+ chars>")
+# role = "viewer"
+
+# ------------------------------------------------------------- REST API only
+# The REST API on its own port, without the web console: for automation on
+# nodes where the dashboard is off (or built out with --no-default-features
+# --features api). Bearer token, or curl -u <name>:<token>.
+# [api]
+# bind = "127.0.0.1:18084"
+# cert = "/etc/indimq/server.pem"
+# key = "/etc/indimq/server.key"
+#
+# [[api.tokens]]
+# name = "ansible"
+# token_sha256 = "..."               # indimqd --new-token
+# role = "admin"                     # or "viewer"
+
+# ------------------------------------------------------------- connectors
+[[connectors]]
+name = "cloud"
+type = "mqtt"                # store-and-forward bridge
+address = "emqx.example.com:1883"
+client_id = "edge-cbe-01"
+username = "edge"
+password = "secret"
+protocol = 5                 # forward MQTT 5 properties
+topic_prefix = "sites/cbe/"
+qos = 1
+buffer = 100000
+
+[[connectors]]
+name = "influx-relay"
+type = "webhook"
+url = "https://influx-relay.example.com/ingest"   # http:// or https://
+headers = { Authorization = "Token abc" }
+# ca_file = "/etc/indimq/ca.pem"         # private CA for https://
+# client_cert = "/etc/indimq/client.pem" # mutual TLS
+# client_key = "/etc/indimq/client.key"
+
+[[connectors]]
+name = "audit"
+type = "file"
+path = "/var/log/indimq/audit.jsonl"
+
+# ------------------------------------------------------------------ rules
+[[rules]]
+name = "chiller-alerts"
+sql = '''
+  SELECT clientid, payload.supply_temp AS t, split(topic, '/')[1] AS site, user_properties.line AS line
+  FROM "plant/+/chiller/+/data"
+  WHERE payload.supply_temp > 12
+'''
+actions = [
+  { type = "republish", topic = "alerts/${site}/${clientid}", qos = 1 },
+  { type = "connector", name = "influx-relay" },
+]
+
+[[rules]]
+name = "sparkplug-overtemp"
+# Sparkplug payloads are decoded automatically on spBv1.0 topics.
+sql = '''
+  SELECT topic, sp_metric(payload, 'Temperature') AS t
+  FROM "spBv1.0/+/NBIRTH/+", "spBv1.0/+/DBIRTH/+/+"
+  WHERE sp_metric(payload, 'Temperature') > 80
+'''
+actions = [{ type = "republish", topic = "alerts/overtemp", qos = 1 }]
+
+[[rules]]
+name = "forward-to-cloud"
+sql = 'SELECT * FROM "plant/#", "spBv1.0/#"'   # raw bytes, binary-safe
+actions = [{ type = "connector", name = "cloud" }]
+
+[[rules]]
+name = "connection-audit"
+sql = '''
+  SELECT clientid, username, peerhost, payload.event AS event, payload.reason AS reason, timestamp
+  FROM "$events/client_connected", "$events/client_disconnected"
+'''
+actions = [{ type = "connector", name = "audit" }]
+
+# ------------------------------------------------------------ persistence
+# Retained messages, persistent sessions (subscriptions, offline queue,
+# unacknowledged messages) and delayed messages survive restarts.
+[persistence]
+path = "/var/lib/indimq/indimq.redb"
+flush_interval_ms = 20       # group commit: changes reach disk within this window
+max_batch = 4096
+fsync = true                 # false: faster, survives a process crash but not power loss
+
+# ------------------------------------------------------------- protection
+[protection]
+write_timeout_secs = 60      # disconnect a client that stops reading its socket (0 = off)
+
+[protection.flapping]        # ban a client id that reconnects too often
+window_secs = 60
+max_connects = 15
+ban_secs = 300
+
+[protection.auth_failures]   # ban an IP after repeated failed logins
+window_secs = 60
+max_failures = 10
+ban_secs = 600
+
+[protection.slow_subscriber] # clients that cannot keep up
+max_backlog = 5000           # queued messages
+ack_timeout_secs = 60        # QoS 1/2 left unacknowledged
+grace_secs = 10              # must stay slow this long
+action = "disconnect"        # "warn", "disconnect" or "ban"
+ban_secs = 300               # for action = "ban"
+
+# --------------------------------------------------------------- protocol
+# Send MQTT 5 clients elsewhere (maintenance, migration). 3.x clients get
+# "server unavailable".
+# [redirect]
+# server_reference = "mqtt2.example.com:1883"
+# permanent = false          # true = "Server moved" (0x9D), false = "Use another server" (0x9C)
+
+# $delayed/<seconds>/<topic>: publish later.
+[delayed]
+enabled = true
+max_delay_secs = 604800
+max_messages = 100000
+
+# Topic rewrite: {1}, {2}... = levels matched by + and #, plus {client_id} / {username}.
+[[rewrite]]
+action = "publish"           # "publish", "subscribe" or "all"
+source = "legacy/+/temp"
+dest = "plant/{1}/temperature"
+
+[[rewrite]]
+action = "subscribe"
+source = "my/cmd"
+dest = "devices/{client_id}/cmd"
+
+# Subscriptions every client gets at connect (ACLs still apply).
+[[auto_subscribe]]
+topic = "devices/{client_id}/cmd"
+qos = 1
+
+# --------------------------------------------------------------- MQTT-SN
+# UDP gateway for constrained sensors (MQTT-SN v1.2).
+[mqttsn]
+bind = "0.0.0.0:1884"
+gateway_id = 1
+max_qos = 1
+retry_ms = 10000
+# advertise_addr = "255.255.255.255:1884"
+# advertise_secs = 900
+
+[mqttsn.predefined]          # topic ids known to devices in advance
+1 = "plant/line1/temperature"
+2 = "plant/line1/pressure"

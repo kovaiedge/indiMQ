@@ -1,0 +1,50 @@
+# Small ARM gateway (Raspberry Pi, Yocto image, 256-512 MB RAM).
+[broker]
+workers = 1                       # single-threaded runtime: lowest memory
+log = "warn"
+allow_anonymous = false
+max_connections = 2000
+max_queued = 1000
+max_inflight = 16
+max_packet_size = 262144
+max_retained = 20000
+max_sessions = 2000
+max_subscriptions_per_client = 200
+sys_interval_secs = 60
+
+[[listeners]]
+name = "field"
+type = "tcp"
+bind = "0.0.0.0:1883"
+
+[[listeners]]
+name = "local-apps"
+type = "unix"                     # Node-RED, Python services on the same box
+socket = "/run/indimq/mqtt.sock"
+mode = 0o660
+
+[auth]
+acl_default = "allow"
+
+[[auth.users]]
+username = "field"
+password = "field-change-me"
+
+[persistence]
+path = "data/indimq.redb"
+flush_interval_ms = 200           # fewer, larger writes: kinder to SD cards
+fsync = true
+
+[[connectors]]
+name = "site"
+type = "mqtt"
+address = "site-broker.example.local:1883"
+client_id = "gw-17"
+topic_prefix = "gw-17/"
+qos = 1
+buffer = 50000
+
+[[rules]]
+name = "up"
+sql = 'SELECT * FROM "field/#"'
+actions = [{ type = "connector", name = "site" }]
