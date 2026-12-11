@@ -4,7 +4,7 @@
 #
 #   docker buildx build --platform linux/amd64,linux/arm64 -t indimq:dev .
 
-ARG RUST_VERSION=1.88
+ARG RUST_VERSION=1.90
 
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-bookworm AS build
 ARG TARGETARCH

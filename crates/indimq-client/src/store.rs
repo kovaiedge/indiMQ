@@ -46,7 +46,18 @@ impl Store {
         if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
             std::fs::create_dir_all(dir)?;
         }
-        let db = redb::Database::create(path).map_err(db_err)?;
+        let db = match redb::Database::create(path) {
+            // A file from redb 2 (before v0.1.0) can't be read any more.
+            Err(redb::DatabaseError::UpgradeRequired(_)) => {
+                let mut bak = path.as_os_str().to_owned();
+                bak.push(".v2.bak");
+                tracing::warn!(path = %path.display(), "client store: old file format, moved aside to .v2.bak");
+                std::fs::rename(path, &bak)?;
+                redb::Database::create(path)
+            }
+            r => r,
+        }
+        .map_err(db_err)?;
         let tx = db.begin_write().map_err(db_err)?;
         tx.open_table(TABLE).map_err(db_err)?;
         tx.commit().map_err(db_err)?;
@@ -55,7 +66,7 @@ impl Store {
 
     /// Messages left from an earlier run, oldest first.
     pub(crate) fn load(&mut self) -> Result<Vec<(u64, Publish)>> {
-        use redb::{ReadableTable, ReadableTableMetadata};
+        use redb::{ReadableDatabase, ReadableTable, ReadableTableMetadata};
         let tx = self.db.begin_read().map_err(db_err)?;
         let t = tx.open_table(TABLE).map_err(db_err)?;
         let mut out = Vec::with_capacity(t.len().map_err(db_err)? as usize);
@@ -88,13 +99,25 @@ impl Store {
 
     pub(crate) fn remove(&mut self, id: u64) {
         let r = (|| -> Result<()> {
+            // Not fsynced: the next durable commit (a put, or the one on
+            // drop) persists it. Lost, it only means a duplicate resend.
             let mut tx = self.db.begin_write().map_err(db_err)?;
-            tx.set_durability(redb::Durability::Eventual);
+            tx.set_durability(redb::Durability::None).map_err(db_err)?;
             tx.open_table(TABLE).map_err(db_err)?.remove(id).map_err(db_err)?;
             tx.commit().map_err(db_err)
         })();
         if let Err(e) = r {
             tracing::warn!("client store: could not remove message: {e}");
+        }
+    }
+}
+
+#[cfg(feature = "persist")]
+impl Drop for Store {
+    /// Makes the last non-durable removals durable.
+    fn drop(&mut self) {
+        if let Ok(tx) = self.db.begin_write() {
+            let _ = tx.commit();
         }
     }
 }
