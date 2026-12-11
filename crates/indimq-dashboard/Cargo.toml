@@ -1,0 +1,40 @@
+[package]
+name = "indimq-dashboard"
+description = "Web dashboard (REST API + embedded UI) for the IndiMQ broker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["ui", "swagger-ui", "rules", "sparkplug"]
+# The web console at / (without it only the REST API is served).
+ui = []
+# Swagger UI at /api/docs (adds about 500 KB, gzipped).
+swagger-ui = []
+# Rule engine and connector endpoints (/api/rules, /api/connectors).
+rules = ["dep:indimq-rules", "dep:indimq-connectors", "indimq-config/rules"]
+# Sparkplug B state (/api/sparkplug).
+sparkplug = ["dep:indimq-sparkplug"]
+schema = ["dep:schemars", "indimq-config/schema"]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+indimq = { workspace = true }
+indimq-http = { workspace = true }
+indimq-auth = { workspace = true }
+indimq-sparkplug = { workspace = true, optional = true }
+indimq-config = { workspace = true }
+indimq-rules = { workspace = true, optional = true }
+indimq-connectors = { workspace = true, optional = true }
+redb = "2.6"
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+base64 = "0.22"
+getrandom = "0.2"
+sha2 = "0.10"
