@@ -1,10 +1,3 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/indimq-logo-dark.svg">
-    <img src="assets/brand/indimq-logo.svg" alt="IndiMQ" width="360">
-  </picture>
-</p>
-
 # IndiMQ
 
 **Small enough for the edge. Fast enough for the cloud.**
@@ -400,7 +393,7 @@ Open `http://127.0.0.1:18083/` (add `cert`/`key` for HTTPS). Append `#demo`
 to the URL to see the UI with sample data. The same REST API serves scripts
 with `Authorization: Bearer <api token>`.
 
-- **Layout like EMQX's**: the same menu groups (Monitoring, Access control,
+- **Layout**: menu groups (Monitoring, Access control,
   Integration, Management, Diagnose, System), live overview cards with
   sparklines, node topology, client detail pages and a **Flows** view of
   topics → rules → republish/connectors.
@@ -410,18 +403,18 @@ with `Authorization: Bearer <api token>`.
   zoom, double-click to reset, download CSV. History is kept per sample for
   1 day, per minute for 7 days and per 5 minutes for `metrics_days` (30), in
   `metrics.redb` next to the persistence database (`metrics_path`).
-- **Clients** like EMQX: IP, keepalive, expiry, inflight, queue, messages and
+- **Clients**: IP, keepalive, expiry, inflight, queue, messages and
   bytes in/out, drops, connected at; a detail panel with live rates, queue
   meters and subscriptions with QoS and options.
 - **Authentication**: add, re-password, promote and delete MQTT users (needs
   `[auth]`; `persist = true` writes changes to `acl_file`).
-- **Dropped messages** by reason, like EMQX (`queue_full`, `offline`,
+- **Dropped messages** by reason (`queue_full`, `offline`,
   `expired`, `too_large`, `not_authorized`, ...), with what each means and
   what to do. Messages published to topics with no subscribers are counted
   separately (`no_subscribers`) and are not treated as dropped.
 - **Rule engine**: create and edit rules and connectors, enable or disable
   them, and dry-run SQL on a sample message, all while the broker runs.
-- **MQTT settings** like EMQX's: packet size, client id length, max QoS,
+- **MQTT settings**: packet size, client id length, max QoS,
   retain/wildcard/shared switches, idle timeout, keepalive multiplier, queue
   limits in messages and bytes, retained limits, `$SYS` interval, delayed
   publish, and enable switches for flapping detection, failed-login bans and
@@ -554,7 +547,7 @@ Sponsor through [GitHub Sponsors](https://github.com/sponsors/kovaiedge) or [Ope
 releases: hello@kovaiedge.io.
 
 <!-- sponsors:start -->
-Become the first sponsor: your logo here.
+Become the first sponsor.
 <!-- sponsors:end -->
 
 ## License
