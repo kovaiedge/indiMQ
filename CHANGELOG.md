@@ -5,6 +5,7 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 ## [v0.1.0-rc.1]
 
 ### Fixed
+- `cargo doc --workspace` no longer writes the CLI binary and the broker library to the same `target/doc/indimq`.
 - The client's `quic://` transport tries every address a host name resolves to, so `quic://localhost` no longer
   times out where localhost resolves to `::1` first and the broker listens on IPv4.
 
