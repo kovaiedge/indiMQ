@@ -1,0 +1,12 @@
+IndiMQ
+Copyright 2026 The IndiMQ Authors
+
+This product is dual-licensed under the MIT License (LICENSE-MIT) and the
+Apache License, Version 2.0 (LICENSE-APACHE), at your option.
+
+Binary distributions include third-party components under their own licenses;
+see THIRD-PARTY-LICENSES.md (generated at release time by cargo-about / cargo-deny).
+
+The dashboard embeds Swagger UI (crates/indimq-dashboard/assets/swagger-ui),
+Copyright 2020-2021 SmartBear Software Inc., licensed under the Apache License,
+Version 2.0 (see that directory's LICENSE and NOTICE).
