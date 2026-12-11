@@ -42,6 +42,8 @@ jobs:
   dco:
     name: DCO sign-off
     runs-on: ubuntu-latest
+    # Dependabot cannot sign off its commits; its PRs are reviewed before merge.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     steps:
       - uses: actions/checkout@v6
         with:

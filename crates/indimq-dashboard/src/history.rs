@@ -193,10 +193,8 @@ impl History {
     /// Record one sample point (raw tier) and roll it up.
     pub fn push(&mut self, p: Point) {
         let mut done: Vec<(usize, Point)> = vec![(0, p)];
-        for i in 1..3 {
-            let step = self.tiers[i].step;
-            let start = p.t - p.t % step;
-            let tier = &mut self.tiers[i];
+        for (i, tier) in self.tiers.iter_mut().enumerate().skip(1) {
+            let start = p.t - p.t % tier.step;
             match &mut tier.open {
                 Some(o) if o.t == start => o.merge(&p),
                 open => {
