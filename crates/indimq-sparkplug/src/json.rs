@@ -55,8 +55,8 @@ fn array_value(t: u32, b: &[u8]) -> Option<Value> {
         dt::UINT32_ARRAY => le!(u32, 4),
         dt::INT64_ARRAY | dt::DATETIME_ARRAY => le!(i64, 8),
         dt::UINT64_ARRAY => le!(u64, 8),
-        dt::FLOAT_ARRAY => Value::Array(b.chunks_exact(4).map(|c| num_f64(f32::from_le_bytes(c.try_into().unwrap()) as f64)).collect()),
-        dt::DOUBLE_ARRAY => Value::Array(b.chunks_exact(8).map(|c| num_f64(f64::from_le_bytes(c.try_into().unwrap()))).collect()),
+        dt::FLOAT_ARRAY => Value::Array(b.as_chunks::<4>().0.iter().map(|c| num_f64(f32::from_le_bytes(*c) as f64)).collect()),
+        dt::DOUBLE_ARRAY => Value::Array(b.as_chunks::<8>().0.iter().map(|c| num_f64(f64::from_le_bytes(*c))).collect()),
         dt::BOOLEAN_ARRAY => {
             if b.len() < 4 {
                 return None;
