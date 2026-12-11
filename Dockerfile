@@ -20,8 +20,10 @@ RUN case "$TARGETARCH" in \
     esac && rustup target add "$(cat /target)"
 COPY . .
 # glibc 2.36 = Debian 12 (the runtime image below).
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/src/target \
+# Both architectures build at once on the build host: lock the shared
+# registry cache and keep a target cache per architecture.
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/src/target,id=target-$TARGETARCH \
     cargo zigbuild --release --locked -p indimqd -p indimq-cli --target "$(cat /target)".2.36 \
  && cp "target/$(cat /target)/release/indimqd" "target/$(cat /target)/release/indimq" / \
  && mkdir -p /state
