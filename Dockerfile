@@ -9,7 +9,9 @@ ARG RUST_VERSION=1.90
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-bookworm AS build
 ARG TARGETARCH
 WORKDIR /src
-RUN pip3 install --break-system-packages --no-cache-dir ziglang==0.13.0 \
+# The rust image has python3 but not pip.
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip && rm -rf /var/lib/apt/lists/* \
+ && pip3 install --break-system-packages --no-cache-dir ziglang==0.13.0 \
  && cargo install --locked cargo-zigbuild@0.19.8
 RUN case "$TARGETARCH" in \
       amd64) echo x86_64-unknown-linux-gnu  > /target ;; \
@@ -18,8 +20,10 @@ RUN case "$TARGETARCH" in \
     esac && rustup target add "$(cat /target)"
 COPY . .
 # glibc 2.36 = Debian 12 (the runtime image below).
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/src/target \
+# Both architectures build at once on the build host: lock the shared
+# registry cache and keep a target cache per architecture.
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/src/target,id=target-$TARGETARCH \
     cargo zigbuild --release --locked -p indimqd -p indimq-cli --target "$(cat /target)".2.36 \
  && cp "target/$(cat /target)/release/indimqd" "target/$(cat /target)/release/indimq" / \
  && mkdir -p /state

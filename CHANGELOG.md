@@ -4,6 +4,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [v0.1.0-rc.1]
 
+### Fixed
+- The client's `quic://` transport tries every address a host name resolves to, so `quic://localhost` no longer
+  times out where localhost resolves to `::1` first and the broker listens on IPv4.
+
 ### Changed
 - Storage moved to redb 5 and the minimum Rust version is now 1.90. Database files written by earlier
   builds (the `[persistence]` store, `metrics.redb` and the client offline store) can't be read: they are

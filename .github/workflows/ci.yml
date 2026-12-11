@@ -244,9 +244,9 @@ jobs:
       - name: Smoke-test the amd64 image
         run: |
           docker buildx build --platform linux/amd64 --load -t indimq:ci --cache-from type=gha .
-          docker run -d --name b -p 1883:1883 indimq:ci
+          docker run -d --name indimq-smoke -p 1883:1883 indimq:ci
           sleep 2
-          docker logs b
-          docker run --rm --network container:b indimq:ci --version
-          docker run --rm --network container:b --entrypoint /usr/bin/indimq indimq:ci pub -t ci/smoke -m ok -q 1
-          docker rm -f b
+          docker logs indimq-smoke
+          docker run --rm --network container:indimq-smoke indimq:ci --version
+          docker run --rm --network container:indimq-smoke --entrypoint /usr/bin/indimq indimq:ci pub -t ci/smoke -m ok -q 1
+          docker rm -f indimq-smoke
