@@ -1,0 +1,22 @@
+[package]
+name = "indimq-codec"
+description = "Zero-copy, no_std MQTT 3.1.1 packet codec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["std"]
+std = ["bytes/std"]
+# MQTT-SN v1.2 datagrams (`mqttsn` module).
+mqttsn = ["std"]
+# Sparkplug B payload schema (`sparkplug` module, prost).
+sparkplug = ["std", "dep:prost"]
+
+[dependencies]
+bytes = { workspace = true }
+prost = { version = "0.13", default-features = false, features = ["std", "derive"], optional = true }
