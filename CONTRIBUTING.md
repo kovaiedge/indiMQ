@@ -50,7 +50,7 @@ Signed-off-by: Your Name <you@example.com>
 - The PR title follows the commit format; PRs are **squash-merged**, so the title becomes the commit on `main`.
 - Fill in the template: what and why, how it was tested.
 - `feat`, `fix` and `perf` PRs add a line under `[Unreleased]` in `CHANGELOG.md` (or carry the `skip-changelog` label).
-- Checks that must pass: format, clippy, tests (x86_64 and arm64), feature combinations, MSRV 1.88, rustdoc, config reference, cargo-deny, packages, install tests, Docker image, CodeQL, PR checks.
+- Checks that must pass: format, clippy, tests (x86_64 and arm64), feature combinations, MSRV 1.90, rustdoc, config reference, cargo-deny, packages, install tests, Docker image, CodeQL, PR checks.
 
 Releases are described in [RELEASING.md](RELEASING.md).
 

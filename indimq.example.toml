@@ -302,7 +302,7 @@ actions = [{ type = "connector", name = "audit" }]
 path = "/var/lib/indimq/indimq.redb"
 flush_interval_ms = 20       # group commit: changes reach disk within this window
 max_batch = 4096
-fsync = true                 # false: faster, survives a process crash but not power loss
+fsync = true                 # false: faster, a crash can lose up to 1 s of changes
 
 # ------------------------------------------------------------- protection
 [protection]

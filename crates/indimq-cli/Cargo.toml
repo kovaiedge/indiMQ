@@ -15,6 +15,9 @@ readme = "README.md"
 [[bin]]
 name = "indimq"
 path = "src/main.rs"
+# Same name as the indimq library: documenting both writes target/doc/indimq
+# twice and can fail (cargo#6313). The binary has no library docs anyway.
+doc = false
 
 [features]
 default = ["ws", "quic"]

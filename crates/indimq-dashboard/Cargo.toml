@@ -30,11 +30,11 @@ indimq-sparkplug = { workspace = true, optional = true }
 indimq-config = { workspace = true }
 indimq-rules = { workspace = true, optional = true }
 indimq-connectors = { workspace = true, optional = true }
-redb = "2.6"
+redb = "5.0"
 tokio = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
 base64 = "0.22"
 getrandom = "0.2"
-sha2 = "0.10"
+sha2 = "0.11"
