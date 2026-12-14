@@ -69,7 +69,9 @@ pub(crate) async fn handle(inner: &Inner, who: &Caller, m: &str, rest: &str, req
         // ------------------------------------------------------- dashboard logins
         ("PUT", "me/password") => {
             let v = body();
-            let (cur, new) = (v["current"].as_str().unwrap_or(""), v["new"].as_str().unwrap_or(""));
+            let (Some(cur), Some(new)) = (v["current"].as_str(), v["new"].as_str()) else {
+                return Some(err(400, "current and new password are required"));
+            };
             let mut users = inner.users.lock().unwrap();
             let Some(u) = users.get_mut(&who.name) else { return Some(err(400, "API tokens have no password")) };
             if !u.cred.verify_password(cur.as_bytes()) {
@@ -102,7 +104,7 @@ pub(crate) async fn handle(inner: &Inner, who: &Caller, m: &str, rest: &str, req
         ("POST", "dashboard/users") => {
             let v = body();
             let name = v["username"].as_str().unwrap_or("").trim();
-            let pw = v["password"].as_str().unwrap_or("");
+            let Some(pw) = v["password"].as_str() else { return Some(err(400, "password is required")) };
             if name.is_empty() || name.chars().any(|c| c.is_control() || c.is_whitespace()) {
                 return Some(err(400, "username is required (no spaces)"));
             }

@@ -47,8 +47,7 @@ pub struct ScramCred {
 
 impl ScramCred {
     pub fn derive(password: &[u8], salt: &[u8], iterations: u32) -> ScramCred {
-        let mut salted = [0u8; 32];
-        pbkdf2::pbkdf2_hmac::<Sha256>(password, salt, iterations, &mut salted);
+        let salted = pbkdf2::pbkdf2_hmac_array::<Sha256, 32>(password, salt, iterations);
         let client_key = hmac(&salted, b"Client Key");
         ScramCred { iterations, salt: salt.to_vec(), stored_key: h(&client_key), server_key: hmac(&salted, b"Server Key") }
     }
@@ -224,8 +223,7 @@ impl Client {
         if !nonce.starts_with(&self.cnonce) {
             return Err("server nonce does not extend ours");
         }
-        let mut salted = [0u8; 32];
-        pbkdf2::pbkdf2_hmac::<Sha256>(self.password.as_bytes(), &salt, iters, &mut salted);
+        let salted = pbkdf2::pbkdf2_hmac_array::<Sha256, 32>(self.password.as_bytes(), &salt, iters);
         let client_key = hmac(&salted, b"Client Key");
         let stored = h(&client_key);
         let without_proof = format!("c={},r={nonce}", B64.encode("n,,"));

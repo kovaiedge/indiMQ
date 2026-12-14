@@ -307,7 +307,8 @@ impl AuthStore {
             data: RwLock::new(Data::default()),
             verified: Mutex::new(HashMap::new()),
             fake_key: scram::random_bytes::<32>(),
-            dummy: scram::ScramCred::new("dummy", scram::MIN_ITERATIONS),
+            // Random password: the dummy only equalises timing and must never match.
+            dummy: scram::ScramCred::derive(&scram::random_bytes::<32>(), &scram::random_bytes::<16>(), scram::MIN_ITERATIONS),
             generation: AtomicU64::new(0),
             file,
             persist,
