@@ -38,7 +38,10 @@ use std::{
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use indimq::{BanTarget, BrokerHandle, ClientInfo, Hook, Message, QoS, StatsSnapshot, SubOptions, WeakBrokerHandle};
-use indimq_auth::{scram::ScramCred, AclRule, AuthStore};
+use indimq_auth::{
+    scram::{random_bytes, ScramCred},
+    AclRule, AuthStore,
+};
 use indimq_config::{ClusterSpec, ListenerSpec, Runtime};
 use indimq_http::{percent_decode, rustls::ServerConfig, HttpServer, Request, Response};
 #[cfg(feature = "sparkplug")]
@@ -640,12 +643,14 @@ fn login(inner: &Inner, req: &Request) -> Response {
         return err(429, "too many failed logins; try again in a few minutes");
     }
     let v: Value = serde_json::from_slice(&req.body).unwrap_or_default();
-    let (u, p) = (v["username"].as_str().unwrap_or(""), v["password"].as_str().unwrap_or(""));
+    let (Some(u), Some(p)) = (v["username"].as_str(), v["password"].as_str()) else {
+        return err(400, "username and password are required");
+    };
     // Same work for unknown users, so timing does not reveal names.
     let ok = match inner.users.lock().unwrap().get(u) {
         Some(user) => user.cred.verify_password(p.as_bytes()).then_some(user.role),
         None => {
-            let _ = ScramCred::derive(p.as_bytes(), b"timing-equaliser", 4096);
+            let _ = ScramCred::derive(p.as_bytes(), &random_bytes::<16>(), 4096);
             None
         }
     };

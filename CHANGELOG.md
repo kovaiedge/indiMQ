@@ -8,6 +8,8 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 - `cargo doc --workspace` no longer writes the CLI binary and the broker library to the same `target/doc/indimq`.
 - The client's `quic://` transport tries every address a host name resolves to, so `quic://localhost` no longer
   times out where localhost resolves to `::1` first and the broker listens on IPv4.
+- Dashboard login and the user and password endpoints reject a request with no username or password
+  (400) instead of treating it as an empty password.
 
 ### Changed
 - Storage moved to redb 5 and the minimum Rust version is now 1.90. Database files written by earlier

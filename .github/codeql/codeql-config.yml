@@ -1,0 +1,5 @@
+# Integration tests and examples are not shipped in the broker; their
+# fixed passwords, salts and keys are test fixtures, not secrets.
+paths-ignore:
+  - "crates/*/tests/**"
+  - "crates/*/examples/**"
