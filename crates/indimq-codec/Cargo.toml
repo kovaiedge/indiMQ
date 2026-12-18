@@ -19,4 +19,4 @@ sparkplug = ["std", "dep:prost"]
 
 [dependencies]
 bytes = { workspace = true }
-prost = { version = "0.13", default-features = false, features = ["std", "derive"], optional = true }
+prost = { version = "0.14", default-features = false, features = ["std", "derive"], optional = true }
