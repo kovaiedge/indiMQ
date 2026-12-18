@@ -26,7 +26,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
-parking_lot = "0.12"
+parking_lot = "0.13"
 
 [dev-dependencies]
 toml = "1.2"
