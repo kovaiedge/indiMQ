@@ -17,7 +17,7 @@ indimq-codec = { workspace = true, features = ["sparkplug"] }
 schemars = { workspace = true, optional = true }
 indimq = { workspace = true }
 bytes = { workspace = true, features = ["std"] }
-prost = { version = "0.13", default-features = false, features = ["std", "derive"] }
+prost = { version = "0.14", default-features = false, features = ["std", "derive"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
