@@ -59,10 +59,10 @@ tracing-appender = "0.2"
 
 [dev-dependencies]
 indimq-codec = { workspace = true }
-prost = { version = "0.13", default-features = false, features = ["std"] }
+prost = { version = "0.14", default-features = false, features = ["std"] }
 rcgen = "0.14"
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
-tokio-tungstenite = { version = "0.26", default-features = false, features = ["handshake"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 bytes = { workspace = true, features = ["std"] }
 serde_json = { workspace = true }
