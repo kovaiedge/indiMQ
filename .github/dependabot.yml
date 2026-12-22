@@ -10,6 +10,15 @@ updates:
         patterns: [sha2, hmac, pbkdf2, digest]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # parking_lot 0.13 (lock_api 0.5, parking_lot_core 0.10) needs Rust 1.95,
+      # above rust-version (1.90). Drop this when the MSRV is raised.
+      - dependency-name: parking_lot
+        versions: [">= 0.13"]
+      - dependency-name: lock_api
+        versions: [">= 0.5"]
+      - dependency-name: parking_lot_core
+        versions: [">= 0.10"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
