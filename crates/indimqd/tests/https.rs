@@ -151,14 +151,17 @@ async fn webhook_to_https_endpoint() {
             props: None
         }));
     }
+    // The receiver records a request before the connector reads the response and
+    // counts it as sent, so wait for both.
+    let sent = || hook.stats.sent.load(std::sync::atomic::Ordering::Relaxed);
     let deadline = std::time::Instant::now() + T;
-    while got.lock().unwrap().len() < 3 && std::time::Instant::now() < deadline {
+    while (got.lock().unwrap().len() < 3 || sent() < 3) && std::time::Instant::now() < deadline {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
     let got = got.lock().unwrap().clone();
     assert_eq!(got.len(), 3, "delivered over one kept-alive TLS connection");
     assert_eq!(got[2], ("plant/2".to_string(), b"{\"v\":2}".to_vec()));
-    assert_eq!(hook.stats.sent.load(std::sync::atomic::Ordering::Relaxed), 3);
+    assert_eq!(sent(), 3);
 
     // Misconfiguration is caught at startup.
     let bad: ConnectorConfig = toml::from_str("name = \"b\"\ntype = \"webhook\"\nurl = \"http://x/\"\nca_file = \"/ca.pem\"").unwrap();
