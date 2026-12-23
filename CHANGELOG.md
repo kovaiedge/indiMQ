@@ -2,6 +2,12 @@
 
 All notable changes are recorded here. Format: [Keep a Changelog](https://keepachangelog.com/), versions follow SemVer.
 
+## [Unreleased]
+
+### Fixed
+- The release workflow builds the APT and YUM repositories; the scripts it calls were not executable.
+- `examples/gen-certs.sh`, `packaging/build.sh` and `bench/run.sh` are executable, so the documented commands work.
+
 ## [v0.1.0]
 
 ### Fixed

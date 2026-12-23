@@ -161,8 +161,8 @@ jobs:
           GPG_KEY_ID: ${{ vars.PKG_GPG_KEY_ID }}
           GPG_PASSPHRASE: ${{ secrets.PKG_GPG_PASSPHRASE }}
         run: |
-          packaging/repo/build-apt-repo.sh site/apt dist/*.deb
-          packaging/repo/build-rpm-repo.sh site/rpm dist/*.rpm
+          bash packaging/repo/build-apt-repo.sh site/apt dist/*.deb
+          bash packaging/repo/build-rpm-repo.sh site/rpm dist/*.rpm
       - name: Push gh-pages
         run: |
           cd site
