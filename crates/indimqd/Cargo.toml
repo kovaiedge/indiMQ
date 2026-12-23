@@ -168,7 +168,7 @@ required-features = ["tls", "ws", "persist", "quic", "api", "dashboard", "mcp", 
 
 [package.metadata.deb]
 name = "indimq"
-maintainer = "The IndiMQ Authors <maintainers@example.com>"
+maintainer = "The IndiMQ Authors <hello@kovaiedge.io>"
 copyright = "2026, The IndiMQ Authors"
 license-file = ["../../LICENSE-APACHE", "0"]
 extended-description = """\
