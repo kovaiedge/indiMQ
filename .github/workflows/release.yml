@@ -130,9 +130,9 @@ jobs:
       group: pkg-repo
       cancel-in-progress: false
     steps:
+      # The workflow's own commit, not the tag: a manual re-release uses the
+      # current scripts and does not put an older website back.
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.TAG }}
       - uses: actions/download-artifact@v8
         with:
           pattern: dist-*-gnu
