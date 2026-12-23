@@ -1,6 +1,7 @@
 [package]
 name = "indimq-mqttsn"
 description = "MQTT-SN v1.2 gateway (UDP) for the IndiMQ broker"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
