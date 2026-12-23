@@ -4,7 +4,7 @@
 # crates can be created, so a refused upload is tried again after a wait.
 # Env: CARGO_REGISTRY_TOKEN (required), RETRY_SECS (default 610), MAX_TRIES (default 12)
 set -euo pipefail
-crates="indimq-codec indimq-client indimq-cli indimq indimq-auth indimq-http indimq-connectors
+crates="indimq-codec indimq-client indimq indimq-cli indimq-auth indimq-http indimq-connectors
   indimq-sparkplug indimq-rules indimq-config indimq-dashboard indimq-mcp indimq-mqttsn indimqd"
 log=$(mktemp)
 for c in $crates; do
