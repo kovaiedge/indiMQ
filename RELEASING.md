@@ -6,8 +6,9 @@ upload and no `latest` image.
 
 ## Once per repository
 
-- Secrets `PKG_GPG_PRIVATE_KEY` and `PKG_GPG_PASSPHRASE`, and variable `PKG_GPG_KEY_ID`: the key that signs the
-  APT and YUM repositories. The "Publish APT + YUM repos" job fails without them.
+- Secret `PKG_GPG_PRIVATE_KEY` and variable `PKG_GPG_KEY_ID` (the fingerprint): the key that signs the APT and
+  YUM repositories. The "Publish APT + YUM repos" job fails without them. Add the secret `PKG_GPG_PASSPHRASE` if
+  the key has a passphrase.
 - Optional, Docker Hub: variables `DOCKERHUB_NAMESPACE` and `DOCKERHUB_USERNAME`, secret `DOCKERHUB_TOKEN`.
 - Optional, crates.io: variable `PUBLISH_CRATES=true` and secret `CARGO_REGISTRY_TOKEN`.
 - After the first image is pushed, check that the `indimq` package on GHCR is public.

@@ -2,11 +2,12 @@
 
 All notable changes are recorded here. Format: [Keep a Changelog](https://keepachangelog.com/), versions follow SemVer.
 
-## [v0.1.0-rc.1]
+## [v0.1.0]
 
 ### Fixed
-- Install links for the APT and YUM repositories point at `kovaiedge.github.io/indiMQ`; the path is case-sensitive
-  and the old spelling returned 404.
+- Install links for the APT and YUM repositories point at `kovaiedge.io/indiMQ`, the project's address. The path
+  is case-sensitive, and the old one returned 404.
+- The `.deb` packages name a real maintainer address.
 - The release workflow passes the right arguments to `cargo cyclonedx` and `cargo about`.
 - `cargo doc --workspace` no longer writes the CLI binary and the broker library to the same `target/doc/indimq`.
 - The client's `quic://` transport tries every address a host name resolves to, so `quic://localhost` no longer

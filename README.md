@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://kovaiedge.github.io/indiMQ/">Website</a> ·
-  <a href="https://kovaiedge.github.io/indiMQ/demo/">Dashboard demo</a> ·
+  <a href="https://kovaiedge.io/indiMQ/">Website</a> ·
+  <a href="https://kovaiedge.io/indiMQ/demo/">Dashboard demo</a> ·
   <a href="docs/configuration.md">Configuration</a> ·
   <a href="examples">Examples</a> ·
   <a href="docs/benchmarks.md">Benchmarks</a>
@@ -30,7 +30,7 @@ and an MCP server. There is no JVM, no external database and no need for an inte
 On a 2-vCPU VM it delivers 1 million QoS 1 messages a second (250 k published, each to 4 subscribers) with
 persistence on: [method and raw results](docs/benchmarks.md).
 
-<a href="https://kovaiedge.github.io/indiMQ/demo/">
+<a href="https://kovaiedge.io/indiMQ/demo/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-dark.png">
     <img src="assets/dashboard.png" alt="IndiMQ dashboard overview, showing the built-in demo with sample data">
@@ -546,12 +546,12 @@ Packages and images are published with each tagged release ([RELEASING.md](RELEA
 ```bash
 # Debian / Ubuntu / Raspberry Pi OS
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://kovaiedge.github.io/indiMQ/apt/indimq.gpg | sudo tee /etc/apt/keyrings/indimq.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/indimq.gpg] https://kovaiedge.github.io/indiMQ/apt stable main" | sudo tee /etc/apt/sources.list.d/indimq.list
+curl -fsSL https://kovaiedge.io/indiMQ/apt/indimq.gpg | sudo tee /etc/apt/keyrings/indimq.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/indimq.gpg] https://kovaiedge.io/indiMQ/apt stable main" | sudo tee /etc/apt/sources.list.d/indimq.list
 sudo apt update && sudo apt install indimq && sudo systemctl start indimq
 
 # RHEL / Rocky / Alma / Fedora
-sudo curl -fsSL -o /etc/yum.repos.d/indimq.repo https://kovaiedge.github.io/indiMQ/rpm/indimq.repo
+sudo curl -fsSL -o /etc/yum.repos.d/indimq.repo https://kovaiedge.io/indiMQ/rpm/indimq.repo
 sudo dnf install indimq && sudo systemctl enable --now indimq
 
 # Docker (amd64 + arm64)
