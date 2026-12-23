@@ -1,15 +1,73 @@
-# IndiMQ
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/indimq-mark-dark.svg">
+    <img src="assets/brand/indimq-mark.svg" alt="" height="90">
+  </picture>
+</p>
 
-**Small enough for the edge. Fast enough for the cloud.**
+<h1 align="center">IndiMQ</h1>
 
-IndiMQ is an open-source MQTT 3.1.1 and 5 broker written in Rust. One
-13 MB binary connects sensors, PLCs, vehicles and apps, delivers a million
-QoS 1 messages a second ([benchmarks](docs/benchmarks.md)), keeps sessions
-and queues safe on disk, and comes with clustering, a SQL rule engine,
-Sparkplug B, MQTT-SN, QUIC, a live web dashboard and an MCP server for AI
-agents. No JVM, no external database, no internet connection needed.
+<h3 align="center">Small enough for the edge. Fast enough for the cloud.</h3>
 
-It is built library-first: the `indimqd` daemon is a thin wrapper around the embeddable `indimq`
+<p align="center">
+  <a href="https://github.com/kovaiedge/indiMQ/actions/workflows/ci.yml"><img src="https://github.com/kovaiedge/indiMQ/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0"></a>
+  <a href="https://discord.gg/EHHBqJJtPa"><img src="https://img.shields.io/badge/chat-Discord-5865F2" alt="Discord"></a>
+</p>
+
+<p align="center">
+  <a href="https://kovaiedge.github.io/indiMQ/">Website</a> ·
+  <a href="https://kovaiedge.github.io/indiMQ/demo/">Dashboard demo</a> ·
+  <a href="docs/configuration.md">Configuration</a> ·
+  <a href="examples">Examples</a> ·
+  <a href="docs/benchmarks.md">Benchmarks</a>
+</p>
+
+IndiMQ is an open-source MQTT 3.1.1 and 5 broker written in Rust. One 13 MB binary holds the broker,
+clustering, on-disk persistence, a SQL rule engine, Sparkplug B, an MQTT-SN gateway, QUIC, a web dashboard
+and an MCP server. There is no JVM, no external database and no need for an internet connection.
+
+On a 2-vCPU VM it delivers 1 million QoS 1 messages a second (250 k published, each to 4 subscribers) with
+persistence on: [method and raw results](docs/benchmarks.md).
+
+<a href="https://kovaiedge.github.io/indiMQ/demo/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-dark.png">
+    <img src="assets/dashboard.png" alt="IndiMQ dashboard overview, showing the built-in demo with sample data">
+  </picture>
+</a>
+
+## Quick start
+
+With [Rust](https://rustup.rs) 1.90 or newer and a C compiler:
+
+```sh
+git clone https://github.com/kovaiedge/indiMQ && cd indiMQ
+cargo build --release -p indimqd -p indimq-cli
+./target/release/indimqd                            # listens on 127.0.0.1:1883
+```
+
+In two more terminals:
+
+```sh
+./target/release/indimq sub -t 'demo/#' -v
+./target/release/indimq pub -t demo/hello -m 'hi from IndiMQ'
+```
+
+Any MQTT client works, `mosquitto_pub` and `mosquitto_sub` included. Next steps: the numbered
+[examples](examples), or `indimq.example.toml` for a full config.
+
+## Is it a good fit?
+
+**Good fit:** gateways and plant-floor machines, Sparkplug B and Unified Namespace setups, a single
+server that needs a dashboard and rules without extra services, and Rust programs that embed a broker.
+
+**Not yet:** IndiMQ is new (0.1), so test it with your own workload before production. A client that
+reconnects to another cluster node starts a new session there. There is no Prometheus endpoint, no
+JWT or LDAP login and no Kafka connector so far. [ROADMAP.md](ROADMAP.md) has the full list; tell us in
+[Discussions](https://github.com/kovaiedge/indiMQ/discussions) which gap blocks you.
+
+IndiMQ is built library-first: the `indimqd` daemon is a thin wrapper around the embeddable `indimq`
 crate, and every plugin (auth, rule engine, Sparkplug B, connectors) uses
 the same public `Hook` API that embedders do.
 
@@ -481,17 +539,19 @@ mutual TLS, and fuzzing of every parser (see SECURITY.md).
 
 ## Install
 
-Packages and images are published by the release workflow (see the publishing guide).
+Packages and images are published with each tagged release ([RELEASING.md](RELEASING.md)). If the
+[releases page](https://github.com/kovaiedge/indiMQ/releases) is still empty, build from source as in
+[Quick start](#quick-start).
 
 ```bash
 # Debian / Ubuntu / Raspberry Pi OS
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://kovaiedge.github.io/IndiMQ/apt/indimq.gpg | sudo tee /etc/apt/keyrings/indimq.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/indimq.gpg] https://kovaiedge.github.io/IndiMQ/apt stable main" | sudo tee /etc/apt/sources.list.d/indimq.list
+curl -fsSL https://kovaiedge.github.io/indiMQ/apt/indimq.gpg | sudo tee /etc/apt/keyrings/indimq.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/indimq.gpg] https://kovaiedge.github.io/indiMQ/apt stable main" | sudo tee /etc/apt/sources.list.d/indimq.list
 sudo apt update && sudo apt install indimq && sudo systemctl start indimq
 
 # RHEL / Rocky / Alma / Fedora
-sudo curl -fsSL -o /etc/yum.repos.d/indimq.repo https://kovaiedge.github.io/IndiMQ/rpm/indimq.repo
+sudo curl -fsSL -o /etc/yum.repos.d/indimq.repo https://kovaiedge.github.io/indiMQ/rpm/indimq.repo
 sudo dnf install indimq && sudo systemctl enable --now indimq
 
 # Docker (amd64 + arm64)

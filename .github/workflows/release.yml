@@ -101,9 +101,9 @@ jobs:
           tool: cargo-cyclonedx,cargo-about
       - name: SBOM + third-party licenses
         run: |
-          cargo cyclonedx --format json --spec-version 1.5 -p indimqd
+          cargo cyclonedx --format json --spec-version 1.5 --manifest-path crates/indimqd/Cargo.toml
           cp crates/indimqd/indimqd.cdx.json dist/indimq-${TAG}.sbom.cdx.json
-          cargo about generate -o dist/THIRD-PARTY-LICENSES.html packaging/about.hbs
+          cargo about generate -c packaging/about.toml -o dist/THIRD-PARTY-LICENSES.html packaging/about.hbs
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
