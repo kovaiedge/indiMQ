@@ -5,7 +5,7 @@
 set -euo pipefail
 repo=$1; shift
 : "${GPG_KEY_ID:?set GPG_KEY_ID to the signing key fingerprint}"
-url=${REPO_URL:-https://kovaiedge.github.io/IndiMQ/rpm}
+url=${REPO_URL:-https://kovaiedge.github.io/indiMQ/rpm}
 mkdir -p "$repo"
 cat > ~/.rpmmacros <<MACROS
 %_signature gpg
