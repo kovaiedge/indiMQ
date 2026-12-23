@@ -585,7 +585,8 @@ packaging/build.sh docker     # multi-arch image with buildx
 |---|---|---|
 | `ci.yml` | push, PR | fmt, clippy `-D warnings`, tests on x86_64 + arm64, no_std / feature builds, MSRV 1.90, rustdoc, cargo-deny, coverage, `.deb`/`.rpm` builds, install tests on Debian/Ubuntu/Rocky/Fedora, multi-arch image build |
 | `codeql.yml` | push, PR, weekly | CodeQL for Rust and for the workflows, dependency review on PRs |
-| `release.yml` | tag `v*.*.*` | tarballs (gnu + musl), packages, SHA256SUMS, SBOM, third-party licences, cosign + provenance, GitHub Release, signed APT/YUM repos on GitHub Pages, GHCR/Docker Hub images, optional crates.io |
+| `release.yml` | tag `v*.*.*` | tarballs (gnu + musl), packages, SHA256SUMS, SBOM, third-party licences, cosign + provenance, GitHub Release, signed APT/YUM repos on GitHub Pages, GHCR/Docker Hub images |
+| `crates.yml` | by hand | publishes the crates to crates.io |
 
 Dependabot keeps cargo, Actions and the Docker base image up to date. Planned work is in `ROADMAP.md`.
 

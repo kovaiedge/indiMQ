@@ -4,6 +4,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Added
+- A `Publish crates` workflow that waits when crates.io limits new crates and can be run again, and a README for
+  every crate.
+
 ### Fixed
 - The release workflow builds the APT and YUM repositories: the scripts it calls were not executable, and signing
   the `.rpm` files failed with rpm 6.

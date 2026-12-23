@@ -1,6 +1,7 @@
 [package]
 name = "indimq-config"
 description = "Listener and cluster definitions for IndiMQ, editable at runtime and saved to runtime.json"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
