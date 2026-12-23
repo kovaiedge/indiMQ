@@ -6,7 +6,7 @@
 set -euo pipefail
 dest=${1:?usage: website/assemble.sh DEST}
 mkdir -p "$dest"
-cp website/index.html website/configuration.html "$dest/"
+cp website/index.html website/configuration.html website/social.png "$dest/"
 rm -rf "$dest/config" && cp -r website/config "$dest/config"
 mkdir -p "$dest/api"
 cp website/api/index.html crates/indimq-dashboard/src/openapi.json "$dest/api/"
