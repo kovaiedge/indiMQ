@@ -1,0 +1,8 @@
+Origin: IndiMQ
+Label: IndiMQ
+Codename: stable
+Suite: stable
+Architectures: amd64 arm64
+Components: main
+Description: IndiMQ MQTT broker packages
+SignWith: 0B7F2A4FA7BB209AE0C77468E3A2C7E07F0760AD

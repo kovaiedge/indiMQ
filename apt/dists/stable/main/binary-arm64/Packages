@@ -1,0 +1,20 @@
+Package: indimq
+Version: 0.1.0-1
+Architecture: arm64
+Homepage: https://kovaiedge.io/indiMQ
+Maintainer: The IndiMQ Authors <hello@kovaiedge.io>
+Installed-Size: 13863
+Depends: adduser
+Priority: optional
+Section: net
+Filename: pool/main/i/indimq/indimq_0.1.0-1_arm64.deb
+Size: 4466152
+SHA256: 331766e60b14ccb0c57bf95d1e4c1e27ec6df8193652bf0ac1e1663a90fb5773
+SHA1: d13bb73aec2f0d8355ba98b1a6e7cb5b766e450e
+MD5sum: 64a3a5597375f97eb1a84ddf225fb2df
+Description: IndiMQ MQTT broker daemon: clustering, persistence, rule engine, Sparkplug B,
+ dashboard
+ IndiMQ is a lightweight, high-throughput MQTT 3.1.1/5.0 broker written in Rust,
+ with TLS/WebSocket listeners, cluster linking, a SQL rule engine, connectors,
+ Sparkplug B support, dynamic ACLs and an MCP server.
+

@@ -1,0 +1,48 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: IndiMQ
+Label: IndiMQ
+Suite: stable
+Codename: stable
+Date: Wed, 23 Dec 2026 14:18:18 UTC
+Architectures: amd64 arm64
+Components: main
+Description: IndiMQ MQTT broker packages
+MD5Sum:
+ 6bba878feaf285379fcf150918ecd102 777 main/binary-amd64/Packages
+ 8c8aaff56aea5fec5242bb7ffbb64381 542 main/binary-amd64/Packages.gz
+ fa9ad774720784f9498757b428246f78 122 main/binary-amd64/Release
+ d7a3a1f5040ade7c1bf4654a0ad45865 760 main/binary-arm64/Packages
+ 64245336a0687244b2119908bfef1ad3 529 main/binary-arm64/Packages.gz
+ 6a2e60c69dc44a4b7d5caf1aad31e6d1 122 main/binary-arm64/Release
+SHA1:
+ 8352cd48419611e227fd46f140e30469dd21ef3c 777 main/binary-amd64/Packages
+ c0be21f7ad9436975df78a9dc552315e80a4351d 542 main/binary-amd64/Packages.gz
+ 23fc6903c6d957cf6701f7d959e7ca41fa0d3c50 122 main/binary-amd64/Release
+ d19a2eb199b99ae8d609e449e57f642cce9f9a9c 760 main/binary-arm64/Packages
+ 1a82ac7827e1ff93315173dd47458695171b86b0 529 main/binary-arm64/Packages.gz
+ e4d9111dfe55ca241dd78909b206a387ae94777f 122 main/binary-arm64/Release
+SHA256:
+ 7e0a2ae61e201d7add8ec338eb6b0ceb6c91c049bb45265620d819f51735bafa 777 main/binary-amd64/Packages
+ a9d684b8c3af385c65beb93a4eced3a05d7a5f9e6e9a4820b78c9cb4ca7d3e6b 542 main/binary-amd64/Packages.gz
+ 73798ab3a911a6c0a4182615714314a0a8b55a44f0ec4b2363b4ffd21f6d57ad 122 main/binary-amd64/Release
+ eb2d936f3eaefff23359f2bc5e71726abf807fe6cfb9ceb6d386a1a3f7bf553b 760 main/binary-arm64/Packages
+ 340214201deeefc668c86791dfa7aef26803f40fd00273ebe25ef8b17f21aa09 529 main/binary-arm64/Packages.gz
+ 2d541dd63c5524a6ba5d81a0c7926a4d7a83adbcc95e9f05d8feb085623521bc 122 main/binary-arm64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEC38qT6e7IJrgx3Ro46LH4H8HYK0FAmsr2CoACgkQ46LH4H8H
+YK1BqA//XYm31SSimFgAZz24NVzu1jKKSpDD+pc9u4jhD3qMr9KNXI+qazesJvnj
+yU6h/8t7j4yWpTzr3KzdMHi+g3Y5WpVw1+l43kAACkIlg4j279FzzOCeG9rKYgee
+HQI/IvTRkLwmffwbP9TU0eHeJA+WhYaipY5yWlrjd1QMzw9bUiDAtv9jsd3RcGJ4
+2AgbqXbUGRUNC+3KaKYsXc/vEfMLLspgR6lRIQFYNYjIzht3ZBqRyKGsuB3xj2D0
+XMT0UxA5GPtTb5nKb2G8kMdGAQYiWVkGzzx69MfPgSheqFlDriRTg2izatGHfZ03
+IRrWbue+lAyu8PXpQCZbV5n7+OYYCOIav1NeXI+1Nz/CELDp+KGUNZXTPs09YLCu
+6YACHY955KJlIjewnh8dfxZaxn4+0XtC6/atGqUDhNH4B7xhDEVs+JqdGLqmBhaK
+7L5Ry54Bh22goYx0jJQI6JbhvfbELmuT2QpN7IDsPM2gs6wIHBAIpf6VH8fh6cgD
+vISdQ2yNAXvwjqYMm3nlnr26YY3dP6SRxtb5EtZQCmUfw4cevZ+tK92iaAMZUWIz
+Bh8Zq9f2B+7MQEFFYMvOvZcrVK4QQcDDeAAMCyXkxpqsSR0wpp7/btTiZqOF3+1P
+i2gfF0A3aGEIXviaJIig36sBLmQPSjybgXbUOeYs63DYCCRbWdg=
+=myWW
+-----END PGP SIGNATURE-----

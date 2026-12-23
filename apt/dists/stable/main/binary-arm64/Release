@@ -1,0 +1,6 @@
+Archive: stable
+Component: main
+Origin: IndiMQ
+Label: IndiMQ
+Architecture: arm64
+Description: IndiMQ MQTT broker packages
