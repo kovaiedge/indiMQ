@@ -5,7 +5,8 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 ## [Unreleased]
 
 ### Fixed
-- The release workflow builds the APT and YUM repositories; the scripts it calls were not executable.
+- The release workflow builds the APT and YUM repositories: the scripts it calls were not executable, and signing
+  the `.rpm` files failed with rpm 6.
 - `examples/gen-certs.sh`, `packaging/build.sh` and `bench/run.sh` are executable, so the documented commands work.
 
 ## [v0.1.0]

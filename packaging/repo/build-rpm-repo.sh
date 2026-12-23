@@ -7,10 +7,18 @@ repo=$1; shift
 : "${GPG_KEY_ID:?set GPG_KEY_ID to the signing key fingerprint}"
 url=${REPO_URL:-https://kovaiedge.io/indiMQ/rpm}
 mkdir -p "$repo"
+passphrase_args=
+if [ -n "${GPG_PASSPHRASE:-}" ]; then
+  mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
+  (umask 077 && printf '%s\n' "$GPG_PASSPHRASE" > ~/.gnupg/passphrase)
+  passphrase_args="--passphrase-file $HOME/.gnupg/passphrase"
+fi
+# Settings only: the signing command itself differs between rpm 4 and rpm 6.
 cat > ~/.rpmmacros <<MACROS
 %_signature gpg
 %_gpg_name $GPG_KEY_ID
-%__gpg_sign_cmd %{__gpg} gpg --batch --no-verbose --no-armor --pinentry-mode loopback ${GPG_PASSPHRASE:+--passphrase "$GPG_PASSPHRASE"} -u "%{_gpg_name}" -sbo %{__signature_filename} --digest-algo sha256 %{__plaintext_filename}
+%_gpg_digest_algo sha256
+%_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback $passphrase_args
 MACROS
 for rpm in "$@"; do
   arch=$(rpm -qp --qf '%{ARCH}' "$rpm")
