@@ -803,6 +803,28 @@ impl Runtime {
     }
 }
 
+/// One captured log line (for the dashboard's log viewer).
+#[derive(Debug, Clone, Serialize)]
+pub struct LogLine {
+    /// Unix ms.
+    pub ts: u64,
+    pub level: &'static str,
+    pub target: String,
+    pub message: String,
+}
+
+/// Runtime control of the daemon's logging, implemented by `indimqd`.
+pub trait LogControl: Send + Sync {
+    /// The current filter, e.g. `info` or `info,indimq::conn=debug`.
+    fn filter(&self) -> String;
+    /// Replace the filter (takes effect at once).
+    fn set_filter(&self, filter: &str) -> Result<(), String>;
+    /// Recent lines, newest last: at least `min_level`, containing `q`.
+    fn recent(&self, limit: usize, min_level: Option<&str>, q: Option<&str>) -> Vec<LogLine>;
+    /// Log file and rotation, if logging to a file.
+    fn file(&self) -> Option<String>;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -891,26 +913,4 @@ mod tests {
         assert!(!valid_peer(":7883"));
         assert!(!valid_peer("node-b:0"));
     }
-}
-
-/// One captured log line (for the dashboard's log viewer).
-#[derive(Debug, Clone, Serialize)]
-pub struct LogLine {
-    /// Unix ms.
-    pub ts: u64,
-    pub level: &'static str,
-    pub target: String,
-    pub message: String,
-}
-
-/// Runtime control of the daemon's logging, implemented by `indimqd`.
-pub trait LogControl: Send + Sync {
-    /// The current filter, e.g. `info` or `info,indimq::conn=debug`.
-    fn filter(&self) -> String;
-    /// Replace the filter (takes effect at once).
-    fn set_filter(&self, filter: &str) -> Result<(), String>;
-    /// Recent lines, newest last: at least `min_level`, containing `q`.
-    fn recent(&self, limit: usize, min_level: Option<&str>, q: Option<&str>) -> Vec<LogLine>;
-    /// Log file and rotation, if logging to a file.
-    fn file(&self) -> Option<String>;
 }

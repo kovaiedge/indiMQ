@@ -521,8 +521,8 @@ pub fn eval(e: &Expr, s: &dyn Scope) -> Value {
                 },
                 BinOp::Sub => arith(&x, &y, |p, q| Some(p - q)),
                 BinOp::Mul => arith(&x, &y, |p, q| Some(p * q)),
-                BinOp::Div => arith(&x, &y, |p, q| (q != 0.0).then(|| p / q)),
-                BinOp::Mod => arith(&x, &y, |p, q| (q != 0.0).then(|| p % q)),
+                BinOp::Div => arith(&x, &y, |p, q| (q != 0.0).then_some(p / q)),
+                BinOp::Mod => arith(&x, &y, |p, q| (q != 0.0).then_some(p % q)),
                 BinOp::And | BinOp::Or => unreachable!(),
             }
         }
