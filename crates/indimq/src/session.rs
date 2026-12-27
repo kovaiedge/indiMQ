@@ -213,7 +213,7 @@ impl Session {
         if into.is_empty() {
             std::mem::swap(into, &mut inner.queue);
         } else {
-            into.extend(inner.queue.drain(..));
+            into.append(&mut inner.queue);
         }
     }
 
