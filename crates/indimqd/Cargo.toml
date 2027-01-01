@@ -55,7 +55,7 @@ schemars = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi", "env-filter", "registry", "std"] }
-mimalloc = { version = "0.1", optional = true, default-features = false }
+mimalloc = { version = "3.7", optional = true, default-features = false }
 tracing-appender = "0.2"
 
 [dev-dependencies]
